@@ -38,3 +38,20 @@ spec:
     note: >-
       Terminal cycle: zero findings; negative-space and repo-boundary checks
       all affirmative.
+  plan:
+    - cycle: 1
+      verdict: FAIL
+      findings:
+        - class: "unreal instrument (defect class 3, via the absence-observing family)"
+          ground: >-
+            SC-2's working-tree grep sweeps non-owned gitignored provisioned
+            content (.tools/node vendored npm) carrying --recursive strings;
+            zero-match unachievable as written.
+      remediation: >-
+        SC-2 instrument pinned to the tracked scope (git grep over
+        parent-tracked files) — the faithful realization of R-3's
+        "parent-owned files"; sweep definition added to the plan's execution
+        surface with grounds.
+    - cycle: 2
+      verdict: PASS
+      findings: []
