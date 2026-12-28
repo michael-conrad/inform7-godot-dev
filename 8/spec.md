@@ -79,8 +79,10 @@ Observed failures: `.gitignore` content vs the docs' gitignored claims; `?? .iss
 
 ## Cost Frame
 
-- All checks are local read/status commands — near-zero.
-- SC-7 is the only check that actually observes the suppression (the failure mode is a staged ~140 MB tree or a staged store — costly to undo once committed); skipping it leaves the fix unverified.
+- SC-1/SC-2/SC-3: acting — line read-backs, near-zero; skipping — an absent entry or a foreign attribution survives unnoticed.
+- SC-4: acting — one diff read as content, near-zero; skipping — an over-edit beyond the three sanctioned lines ships undetected.
+- SC-5/SC-6: acting — two `check-ignore` invocations, near-zero; skipping — the entries' effect stays unverified (a pattern that never matches).
+- SC-7: acting — a mkdir + probe + `git status --porcelain` + cleanup, near-zero; skipping — the suppression itself goes unobserved; the failure mode is a staged ~140 MB tree or a staged store, costly to undo once committed.
 
 ## Edge Cases
 

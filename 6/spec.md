@@ -76,8 +76,11 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 
 ## Cost Frame
 
-- SC-1/SC-2/SC-4/SC-5: near-zero read checks (SC-4's pre-edit capture is one extra read; SC-5 reads the diff as content, not hunk counts).
-- SC-3: one temp clone + one submodule fetch (network; seconds-to-minutes). Skipping SC-3 leaves the corrected guidance unproven — the exact defect class this spec exists to remove.
+- SC-1: acting — read-back of two lines, near-zero; skipping — the corrected command text stays unverified on the surfaces.
+- SC-2: acting — one bounded grep, near-zero; skipping — a residual forbidden form survives uncorrected.
+- SC-3: acting — one temp clone + one submodule fetch (network; seconds-to-minutes); skipping — the corrected guidance remains unproven, the exact defect class this spec exists to remove.
+- SC-4: acting — one pre-edit capture + one post-edit read-back, near-zero; skipping — the verification-text preservation claim goes unverified.
+- SC-5: acting — one diff read as content, near-zero; skipping — a same-row over-edit would ship undetected.
 
 ## Edge Cases
 
