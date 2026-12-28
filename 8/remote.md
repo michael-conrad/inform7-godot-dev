@@ -44,7 +44,7 @@ Observed failures: `.gitignore` content vs the docs' gitignored claims; `?? .iss
 | SC-1 | `.gitignore` contains the exact `.godotengine/` line | structural | read-back of the file; assert the line exists |
 | SC-2 | `.gitignore` contains the exact `/.issues/` line | structural | read-back of the file; assert the line exists |
 | SC-3 | The provenance comment names no foreign project and states the boundary | structural | read-back of the comment line; assert `catacomb-paws` absent and a never-commit boundary stated |
-| SC-4 | The correction's diff shows exactly the three changed lines (two added, one corrected) | structural | `git diff` of `.gitignore`; assert the hunk set |
+| SC-4 | The correction's diff shows exactly the two added entry lines and the corrected comment line | structural | read `git diff` of `.gitignore`; assert exactly two added lines whose content equals `.godotengine/` and `/.issues/`, one modified line whose before-text contains `catacomb-paws` and whose after-text states the never-commit boundary without it, and no other deltas |
 | SC-5 | The engine path is ignored | structural | `git check-ignore -v -- .godotengine/Godot_v4.8-stable_linux.x86_64` exits 0 naming the `.gitignore` pattern |
 | SC-6 | The store-mount path is ignored | structural | `git check-ignore -v -- .issues/` exits 0 naming the `.gitignore` pattern |
 | SC-7 | Neither path appears in `git status --porcelain` | structural | create the `.godotengine/` directory with a probe file; run `git status --porcelain`; assert no `.godotengine/` or `.issues/` entry; remove the probe |
