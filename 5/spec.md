@@ -33,7 +33,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - M0's exit gate (memory-map dump diff vs `glulxdump`) — acceptance work, not folder setup.
 - The defect corrections in siblings #6 (forbidden `--recursive` doc form), #7 (stale `../inform7-godot` story path), #8 (missing `.gitignore` entries) — their own specs; this spec depends on #8 only.
 - Plugin-side changes of any kind (submodule content stays untouched).
-- Roadmap M1+ work.
+- Roadmap M1+ work — this spec stands up the work folder for M0; the milestones that follow have their own roadmap items and gates.
 
 ## Requirements
 
