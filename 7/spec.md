@@ -31,7 +31,7 @@ Observed failure: the three grep hits.
 - R-1: Each of the three surfaces SHALL state the canonical submodule story path `dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni` in place of the sibling path.
 - R-2 (SHALL NOT): No parent-owned surface SHALL reference the `../inform7-godot` sibling path after this correction.
 - R-3: The corrected documented command SHALL build: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path.
-- R-4 (preservation): `dev/scripts/dev_player.gd`'s runtime behavior SHALL be unchanged: with the story-build state held constant, the headless transcript after the edit differs from the before-capture only in the corrected hint line.
+- R-4 (preservation): The `dev/scripts/dev_player.gd` change SHALL be confined to the hint line — no other source in the file SHALL change; runtime behavior is preserved because the edit is a text literal only.
 - R-5: The `dev_player.gd` edit SHALL land through the route the authoring mandate's fact-gate selects at edit time — the gdmcp route if the project is provisioned, the pre-provision bootstrap exception otherwise — and the edit's provenance record SHALL name the deciding fact.
 
 ## Success criteria
@@ -41,7 +41,7 @@ Observed failure: the three grep hits.
 | SC-1 | All three surfaces' story-path text equals the canonical path | structural | read-back of the three lines and compare against `dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni` |
 | SC-2 | No `../inform7-godot` reference remains in parent-owned files | structural | `grep -rn '\.\./inform7-godot'` over the parent tree excluding `.opencode/`, `.git/`, `.issues/`, and the submodule; zero matches |
 | SC-3 | The corrected documented command builds the story | behavioral | run `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak`; assert exit 0 and `dev/builds/cloak.ulx` exists |
-| SC-4 | Runtime transcript unchanged except the corrected hint | behavioral | capture the headless run transcript before the edit; after the edit, with the story-build state held constant, diff the captures and assert only the hint line differs |
+| SC-4 | The `dev_player.gd` correction's diff shows only the hint line changed | structural | `git diff` of `dev/scripts/dev_player.gd`; assert the sole delta is the hint line's path literal |
 | SC-5 | The edit's provenance record names the provisioned-state fact and the route used | structural | read the edit record and verify the fact + route are named |
 
 ## Dependencies
@@ -50,7 +50,7 @@ Observed failure: the three grep hits.
 |---|---|---|
 | `cloak.ni` in the submodule (`dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni`) | build input for SC-3 | satisfied (verified 2026-12-28) |
 | docker | build fallback for SC-3 | satisfied (verified 2026-12-28) |
-| inform7-godot-dev#5 (setup) | shares the story-build command surface (its R-4/SC-5); no ordering constraint — overlap noted, not duplicated | pending |
+| inform7-godot-dev#5 (setup) | shares the story-build command surface (its R-4/SC-5); its R-3 stdout mirror touches `_print` in the same file — different lines, stacking noted; no ordering constraint | pending |
 | inform7-godot-dev#6 (recursive-form fix) | shares `README.md` + `docs/repo-setup.md` surfaces (different lines) | pending |
 | inform7-godot-dev#8 (gitignore fix) | sibling, no shared surface | pending |
 
@@ -79,13 +79,13 @@ Observed failure: the three grep hits.
 
 - SC-1/SC-2/SC-5: near-zero read checks.
 - SC-3: one docker build run (image pull on first use).
-- SC-4: two headless runs (~seconds). Skipping SC-4 leaves the "text-only" claim unverified against a runtime file — the defect class this spec exists to avoid (a fix that changes runtime behavior).
+- SC-4: a git-diff read, near-zero; skipping leaves the text-only claim unverified against a runtime file — the defect class this spec exists to avoid (a fix that changes runtime behavior).
 
 ## Edge Cases
 
 | Condition | Expected behavior | Resolution |
 |---|---|---|
-| The hint line prints only when no story build exists | transcript captures depend on the builds-dir state | hold the story-build state constant between the two captures (or capture before building) |
+| The hint line appears in the smoke transcript only when no story build exists | the source edit is unconditional — the literal is replaced regardless of build state | none needed (the criterion observes the source diff, not the transcript) |
 | Docker image pull fails | `build_story.sh` exits with the install-`inform7` hint | per `docs/repo-setup.md` failure map: install the inform7 CLI |
 | Edit occurs pre-provision (bootstrap window) vs post-provision | the route fact-gate decides: gdmcp post-provision, bootstrap exception pre-provision | the edit record names the deciding fact (R-5) |
 

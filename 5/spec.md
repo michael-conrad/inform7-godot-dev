@@ -6,7 +6,7 @@
 
 **Root Cause / Motivation:** The documented setup sequence (`docs/repo-setup.md` steps 3–6) has not been executed on this machine; the bootstrap trio (`dev/project.godot`, `dev/scenes/dev_main.tscn`, `dev/scripts/dev_player.gd`) was hand-authored pre-provision and its runtime behavior is unverified. Every roadmap milestone needs this folder: story builds land in `dev/builds/`, the harness runs inside the parent project, and the gdmcp authoring route serves all subsequent Godot edits (AGENTS.md).
 
-**Approach Chosen:** Execute the repo's own documented setup sequence through its sanctioned scripts — `scripts/provision-godot.sh` (idempotent), `scripts/build_reference.sh`, `scripts/build_story.sh`, `scripts/godot.sh` (headless runs), `scripts/run_tests.sh`, `./launch.sh --editor-only` (editor/MCP smoke) — and verify each step's documented verification evidence. Any wiring completion the bootstrap lacks lands through the gdmcp route (AGENTS.md authoring mandate). Defects discovered during setup are tracked in the sibling specs (#6, #7, #8), not fixed ad hoc here.
+**Approach Chosen:** Execute the repo's own documented setup sequence through its sanctioned scripts — `scripts/provision-godot.sh` (idempotent), `scripts/build_reference.sh`, `scripts/build_story.sh`, `scripts/godot.sh` (headless runs), `scripts/run_tests.sh`, `./launch.sh --editor-only` (editor/MCP smoke) — and verify each step's documented verification evidence. The one bootstrap completion this spec anticipates is the smoke controller's stdout transcript mirror (R-3); it lands through the gdmcp route (AGENTS.md authoring mandate). Defects discovered during setup are tracked in the sibling specs (#6, #7, #8), not fixed ad hoc here.
 
 **Alternatives Considered & Why Discarded:**
 - Hand-crafting engine/CLI installs or invoking the vendored binary directly — discarded: violates AGENTS.md's provisioner-first rule and the build-tooling exclusivity principle; the repo's scripts are the sanctioned toolchain.
@@ -39,7 +39,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 
 - R-1: The engine tooling SHALL be provisioned by `scripts/provision-godot.sh` (idempotent): the vendored Godot 4.8-stable binary at `.godotengine/` (reports `4.8.stable` via `--version`), the gdmcp CLI v1.0.8 at `.tools/gdmcp/bin/gdmcp`, and the godot_mcp plugin v1.0.8 at `dev/addons/godot_mcp/`.
 - R-2: The glulxe_gd addon SHALL be enabled in `dev/project.godot` (`editor_plugins` includes `res://addons/glulxe_gd/plugin.cfg`) and the project SHALL import headlessly with the addon present (`scripts/godot.sh --headless --import` exits 0 without missing-dependency errors).
-- R-3: The dev scene SHALL carry roadmap M0's minimal wiring — `GlkShim` bound to the UI nodes (TextBox/Status/Input) — and a headless run SHALL demonstrate it at runtime (the smoke controller's "addon classes loaded" line prints).
+- R-3: The dev scene SHALL carry roadmap M0's minimal wiring — `GlkShim` bound to the UI nodes (TextBox/Status/Input) — and a headless run SHALL demonstrate it at runtime: the smoke controller SHALL mirror its transcript lines to stdout (`print`), so the headless capture witnesses the wiring.
 - R-4: The story build pipeline SHALL work: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path (docker fallback path).
 - R-5: The headless smoke run SHALL show the complete boot chain: addon classes loaded AND story file present with a nonzero byte count.
 - R-6: The reference acceptance oracle SHALL build via `scripts/build_reference.sh`, producing an executable `.tools/ref-terp/bin/glulxe`.
@@ -49,6 +49,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - R-10 (preservation): The tri-point version pin SHALL remain intact: engine binary 4.8-stable ↔ `dev/project.godot` `config/features` `"4.8"` ↔ `docs/godotengine-directory.md` pin record agree.
 - R-11 (SHALL NOT): No Godot project/scene/config edit in this work SHALL bypass the gdmcp authoring route once the project is provisioned; the pre-provision bootstrap exception is the only hand-edit window (decidable fact: whether `.godotengine/Godot_v4.8-stable_linux.x86_64` exists at edit time).
 - R-12 (preservation): The plugin submodule SHALL remain at its recorded pointer with a clean working tree throughout and after the setup (this work touches parent surfaces only).
+- R-13 (SHALL NOT): No success-criterion instrument in this work SHALL byte-verify compiler output (magic bytes, checksums, or content equality of story-build artifacts); verification SHALL observe the documented pipeline's own outcomes (exit codes, existence, runtime-reported facts).
 
 ## Success criteria
 
@@ -57,9 +58,9 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | SC-1 | The provisioner completes and all three tooling artifacts report their pinned versions | behavioral | run `scripts/provision-godot.sh`; then run each artifact's own version probe (engine `--version` = 4.8.stable; `gdmcp --version` = 1.0.8; plugin `plugin.cfg` version 1.0.8) and compare to the pins |
 | SC-2 | `dev/project.godot` `editor_plugins` contains `res://addons/glulxe_gd/plugin.cfg` | structural | read-back of the `enabled` line |
 | SC-3 | Headless import of the dev project succeeds with the addon mounted | behavioral | run `scripts/godot.sh --headless --import`; exit code 0 and no error lines |
-| SC-4 | Headless run prints `addon classes loaded (GlulxeVM, GlkShim)` | behavioral | run the dev project headless; capture stdout; assert the exact line |
+| SC-4 | Headless run prints `addon classes loaded (GlulxeVM, GlkShim)` | behavioral | run the dev project headless; capture stdout (the controller mirrors its transcript there per R-3); assert the exact line |
 | SC-5 | The documented story-build command works in this folder | behavioral | run `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak`; assert exit 0 and `dev/builds/cloak.ulx` exists |
-| SC-6 | Smoke run prints `story file present: res://builds/cloak.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout; match the line and parse N |
+| SC-6 | Smoke run prints `story file present: res://builds/cloak.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout (mirrored per R-3); match the line and parse N |
 | SC-7 | Reference oracle builds and is executable | behavioral | run `scripts/build_reference.sh`; `test -x .tools/ref-terp/bin/glulxe` |
 | SC-8 | Editor/MCP smoke reaches the MCP service and the editor is stopped afterward | behavioral | run `./launch.sh --editor-only`; capture the `MCP service reachable` line; then assert no editor process remains (pgrep the engine binary = none) |
 | SC-9 | Harness entry executes the M0 stub path | behavioral | run `scripts/run_tests.sh`; capture the deliberate `quit(2)` exit and stub message |
@@ -67,6 +68,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | SC-11 | Tri-point pin surfaces agree | structural | read the three surfaces (engine binary version probe, `config/features`, docs pin record) and assert all state 4.8 / 4.8-stable |
 | SC-12 | Submodule stays at recorded pointer, tree clean | structural | `git submodule status` = recorded pointer; `git -C dev/addons/glulxe_gd status --porcelain` empty |
 | SC-13 | Every Godot-file edit in this work carries a provenance note naming the provisioned-state fact and the route used; if no edit was needed, the record states none-made | structural | read the work's edit record (commit/provenance note) and verify each entry names fact + route |
+| SC-14 | No instrument in this spec's SC set byte-verifies compiler output | structural | read-back of the SC set; assert no instrument checks story-build artifact bytes (magic, checksums, or content equality) |
 
 ## Dependencies
 
@@ -76,7 +78,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | docker (`/usr/bin/docker`) | story-build fallback (no `inform7` CLI on this machine) | satisfied (verified 2026-12-28) |
 | inform7-godot-dev#8 (`.gitignore` entries) | lands before R-1's provisioning so the provisioned engine tree is ignored from first provisioning | pending |
 | inform7-godot-dev#6 (recursive-form fix) | shared-surface sibling (README/repo-setup); no ordering constraint | pending |
-| inform7-godot-dev#7 (stale-path fix) | shares the story-build command surface with R-4; no ordering constraint | pending |
+| inform7-godot-dev#7 (stale-path fix) | shares the story-build command surface with R-4; also touches `dev/scripts/dev_player.gd` line 28 while this spec's R-3 mirror touches `_print` — different lines, stacking noted; no ordering constraint | pending |
 | Network reachability (engine/CLI/plugin downloads, docker image pull) | provisioning and story build fetch artifacts | pending (runtime fact, checked at execution) |
 | godot skill (deck) | headless run/import command shapes | satisfied (loaded 2026-12-28) |
 
@@ -96,6 +98,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | R-10 | SC-11 |
 | R-11 | SC-13 |
 | R-12 | SC-12 |
+| R-13 | SC-14 |
 
 ## Documentation Sources
 
@@ -117,12 +120,15 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 ## Cost Frame
 
 - SC-1: one ~140 MB download + plugin clone (minutes, one-time); skipping leaves every other criterion unexecutable.
+- SC-2: read-back, near-zero; skipping leaves the enabled-state unpinned against any project.godot edit the setup makes.
 - SC-3/SC-4/SC-6: headless runs cost seconds each; skipping leaves the M0 chain unverified — the folder's fitness is asserted, not demonstrated.
 - SC-5: docker image pull on first run (network); skipping leaves the smoke chain incomplete.
+- SC-7: one upstream clone + make (network, minutes, one-time); skipping leaves the acceptance oracle missing — every roadmap gate depends on it.
 - SC-8: one editor boot (~30–45 s) plus the mandatory stop; skipping leaves the mandated authoring route unverified ahead of the first real gdmcp edit.
 - SC-9: seconds; skipping leaves the harness entry unproven.
 - SC-10/SC-11/SC-12: read-only checks, near-zero; skipping leaves boundary and pin regressions undetected.
 - SC-13: record read-back, near-zero; skipping leaves authoring-mandate compliance unverifiable.
+- SC-14: read-back, near-zero; skipping leaves the developer's byte-verification prohibition unguarded in the instrument set.
 
 ## Edge Cases
 
