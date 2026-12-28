@@ -62,7 +62,8 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | SC-5 | The documented story-build command works in this folder | behavioral | run `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak`; assert exit 0 and `dev/builds/cloak.ulx` exists |
 | SC-6 | Smoke run prints `story file present: res://builds/cloak.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout (mirrored per R-3); match the line and parse N |
 | SC-7 | Reference oracle builds and is executable | behavioral | run `scripts/build_reference.sh`; `test -x .tools/ref-terp/bin/glulxe` |
-| SC-8 | The authoring route is reachable on :9080 and no editor is left running afterward | behavioral | run `./launch.sh --editor-only` in the background; capture its output. Fresh-launch path: assert the `MCP service reachable` line appears. Adoption path (the `adopting, not duplicating` line): run the launcher's own probe directly (`curl -s -o /dev/null --max-time 1 http://127.0.0.1:9080`) and assert it succeeds. Both paths: stop the verified editor (or record the handoff per R-7), then assert no editor process remains (`pgrep -f -- '--path <project-dir>'` empty) |
+| SC-8 | The verified editor does not outlive the smoke (R-7's lifecycle clause holds) | behavioral | after the reachability check: on the stop branch, stop the verified instance and assert `pgrep -f -- '--path <project-dir>'` is empty; on the handoff branch (another active session owns the adopted instance), assert the run report records the handoff |
+| SC-15 | The MCP service is reachable at :9080 | behavioral | run `./launch.sh --editor-only` in the background; capture its output. Fresh-launch path: assert the `MCP service reachable` line appears. Adoption path (the `adopting, not duplicating` line): run the launcher's own probe directly (`curl -s -o /dev/null --max-time 1 http://127.0.0.1:9080`) and assert it succeeds |
 | SC-9 | Harness entry executes the M0 stub path | behavioral | run `scripts/run_tests.sh`; capture the deliberate `quit(2)` exit and stub message |
 | SC-10 | No provisioned-artifact path appears in parent `git status` | structural | run `git status --porcelain`; assert no entry begins with `.godotengine/`, `.tools/`, `.godot-home/`, `dev/builds/`, or `dev/addons/godot_mcp/` |
 | SC-11 | Tri-point pin surfaces agree | structural | read the three surfaces (engine binary version probe, `config/features`, docs pin record) and assert all state 4.8 / 4.8-stable |
@@ -92,7 +93,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | R-4 | SC-5 |
 | R-5 | SC-6 |
 | R-6 | SC-7 |
-| R-7 | SC-8 |
+| R-7 | SC-8, SC-15 |
 | R-8 | SC-9 |
 | R-9 | SC-10 |
 | R-10 | SC-11 |
@@ -124,7 +125,8 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - SC-3/SC-4/SC-6: headless runs cost seconds each; skipping leaves the M0 chain unverified — the folder's fitness is asserted, not demonstrated.
 - SC-5: docker image pull on first run (network); skipping leaves the smoke chain incomplete.
 - SC-7: one upstream clone + make (network, minutes, one-time); skipping leaves the acceptance oracle missing — every roadmap gate depends on it.
-- SC-8: one editor boot (~30–45 s, fresh path; the adoption path substitutes a direct curl probe) plus the mandatory stop; skipping leaves the mandated authoring route unverified ahead of the first real gdmcp edit.
+- SC-8: the stop (or handoff record) is a kill + pgrep, near-zero; skipping it leaves an idle editor — the lifecycle SOP the repo mandates.
+- SC-15: one editor boot (~30–45 s, fresh path; the adoption path substitutes a direct curl probe); skipping it leaves the mandated authoring route unverified ahead of the first real gdmcp edit.
 - SC-9: seconds; skipping leaves the harness entry unproven.
 - SC-10/SC-11/SC-12: read-only checks, near-zero; skipping leaves boundary and pin regressions undetected.
 - SC-13: record read-back, near-zero; skipping leaves authoring-mandate compliance unverifiable.
@@ -146,6 +148,6 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 
 ## Completion gate
 
-Every success criterion SC-1 … SC-14 passes before this deliverable is complete; partial setup is not permitted.
+Every success criterion SC-1 … SC-15 passes before this deliverable is complete; partial setup is not permitted.
 
 🤖 Co-authored with AI: build/plan agent (deepseek-v4-pro)
