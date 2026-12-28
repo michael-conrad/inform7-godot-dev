@@ -21,7 +21,11 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 
 ## Not Included
 
-- Other submodule-doc cleanup; the stale-path defect (#7); the gitignore defect (#8); submodule content; `.gitmodules` (its URL repoint was the delivered #2 work).
+- Other submodule-doc cleanup — the stated defect is the two forbidden command forms; no other submodule documentation is implicated.
+- The stale-path defect (#7) — separate spec with its own surfaces (different lines of the same two docs plus a Godot script).
+- The gitignore defect (#8) — separate spec touching `.gitignore` only.
+- Submodule content — this correction touches parent-owned docs only.
+- `.gitmodules` — its URL repoint was the delivered #2 work; this defect does not touch it.
 
 ## Requirements
 

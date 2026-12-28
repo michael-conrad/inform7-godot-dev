@@ -69,7 +69,7 @@ Observed failure: the three grep hits.
 | Quickstart story-build line | doc | `README.md` line 13 | read 2026-12-28 |
 | Setup step 4 | doc | `docs/repo-setup.md` line 16 | read 2026-12-28 |
 | Smoke guidance line | code | `dev/scripts/dev_player.gd` line 28 | read 2026-12-28 |
-| gdmcp-primary rule (the routing mandate R-5 applies) | doc | `docs/godotengine-directory.md` §"gdmcp-primary rule" | read 2026-12-28 |
+| gdmcp-primary rule: all Godot file/scene/project-config edits route through launch → gdmcp; bootstrap exception = the hand-authored trio `dev/project.godot`, `dev/scenes/dev_main.tscn`, `dev/scripts/dev_player.gd` (the source that supports R-5's fact-gate for `dev_player.gd` specifically) | doc | parent `AGENTS.md` (session floor) | read 2026-12-28 |
 | Parent owns project files; plugin repo carries none | doc | submodule `docs/spec/file-spec.md` | read 2026-12-28 |
 
 ## Cost Frame
