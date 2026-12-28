@@ -19,7 +19,10 @@ Observed failure: the three grep hits.
 
 ## Not Included
 
-- Sibling-path references inside the submodule repo itself (submodule content is out of the parent's store); the `--recursive` defect (#6); the gitignore defect (#8); build pipeline changes.
+- Sibling-path references inside the submodule repo itself — submodule content is out of the parent's store; this correction touches parent-owned surfaces only.
+- The `--recursive` defect (#6) — separate spec; it touches different lines of the same two docs.
+- The gitignore defect (#8) — separate spec touching `.gitignore` only.
+- Build pipeline changes — the pipeline works as-is; only the stale path references change.
 
 ## Requirements
 
