@@ -30,7 +30,8 @@ Parent-repo `.gitmodules` url and the submodule checkout's effective origin. No 
 - SC-1: executed read-back — `url = git@github.com:michael-conrad/inform7-godot.git` (post-`git submodule set-url`).
 - SC-2: executed read-back — origin fetch/push both the GitHub SSH URL.
 - R-3: `git submodule status` unchanged — `c0883ff` (verified during the same pass).
-- Delivered as parent commit `33f2da5` on `feature/remote-setup` — the branch's original `7a34415` was rebased content-preserving (patch-id identical) onto the fetched trunk tip `b8be300` after PR #3 merged, then pushed with `--force-with-lease`; the rebased commit is the delivery identity at the PR create command. Merge to `main` is the human gate; SC-3 completes post-merge.
+- Delivered as parent commit `33f2da5` on `feature/remote-setup` — the branch's original `7a34415` was rebased content-preserving (patch-id identical) onto the fetched trunk tip `b8be300` after PR #3 merged, then pushed with `--force-with-lease`; the rebased commit is the delivery identity at the PR create command. Merged to `main` via PR #4 (merge commit `bc9b4fc`, 2026-12-28).
+- SC-3 (executed post-merge 2026-12-28): clean-room clone of hosted `git@github.com:michael-conrad/inform7-godot-dev.git` → `.gitmodules` records the GitHub SSH URL; per-path `git submodule update --init dev/addons/glulxe_gd` (non-recursive) resolved the plugin from GitHub, checked out `c0883ff` (tag `inform7-godot-dev/agents-md-glulxe_gd` displayed in status); `dev/addons/glulxe_gd/addons/glulxe_gd/plugin.cfg` present. No local-disk dependency. All SCs executed green.
 
 ## Approach
 
