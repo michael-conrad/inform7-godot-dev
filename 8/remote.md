@@ -1,0 +1,53 @@
+## Intent and Executive Summary
+
+**Problem Statement:** `.gitignore` misses two never-commit surfaces and carries one stray foreign attribution. (1) `.godotengine/` — the vendored ~140 MB engine tree the provisioner creates — is missing while the repo's own docs state it is gitignored (`README` "What lives here" table; `docs/repo-setup.md` Boundaries; `docs/godotengine-directory.md` line 3), and issue #1's fresh-context reviewer already recorded the tension as a pre-existing observation. Once provisioning runs (spec #5), the engine tree is an unignored untracked tree — a direct commit hazard. (2) `.issues/` — the agent store mount shows as untracked in the parent (`git status --porcelain` → `?? .issues/`, verified 2026-12-28); a `git add -A` would stage the store into the main branch. (3) The file's first line carries a `catacomb-paws house policy` provenance comment — a project that has nothing to do with this repo (developer-confirmed 2026-12-28): the comment misattributes this repo's own boundary to an unrelated project.
+
+**Root Cause / Motivation:** The ignore file was authored before the provisioner's `.godotengine/` layout was fixed and before the store mount existed, and the provenance comment was copied from another project's ignore file. The boundary tension was recorded (issue #1 reviewer note) but never remediated.
+
+**Approach Chosen:** Three-line correction to the ignore file: add the two missing entries (`.godotengine/` and `/.issues/`, the latter root-anchored to mirror the existing `/.opencode/` deck-checkout entry), correct the provenance comment to state this repo's own boundary without the foreign attribution, and verify the suppression with `git check-ignore` and a status probe — not by trusting the file edit alone.
+
+**Alternatives Considered & Why Discarded:**
+- Rely on discipline alone — discarded: the repo's own docs promise the ignore entries ("gitignored"), and the guard is the mechanism.
+- Relocate the engine/store paths — discarded: provisioner, docs, and store tooling pin these locations.
+- `.git/info/exclude` local-only entries — discarded: every clone needs the protection, not just this machine.
+- Preserve the `catacomb-paws` comment — discarded: it misattributes this repo's policy to an unrelated project; accurate provenance is the boundary's own requirement.
+
+**Key Design Decisions:** Entry forms `.godotengine/` (matches the sibling provisioned-artifact entries' style) and `/.issues/` (root-anchored, mirrors the deck-checkout entry); the comment correction drops the foreign project name and states the boundary accurately (`# project-local isolated tools + engine (never committed)` or equivalent accurate wording); nothing else in the ignore file changes.
+
+**User Intent / Original Prompt:** Developer statements (2026-12-28):
+- "file follow-up specs for defects that need correcting."
+- "why are you cargo culting from catacomb paws?" / "catacomb paws has nothing to do with this project" — the foreign provenance comment is a defect to correct, not preserve.
+Observed failures: `.gitignore` content vs the docs' gitignored claims; `?? .issues/` in `git status --porcelain`; issue #1's recorded reviewer observation.
+
+## Not Included
+
+- Other `.gitignore` cosmetic changes; other boundary docs; the sibling defects (#6, #7); the setup work (#5).
+
+## Requirements
+
+- R-1: `.gitignore` SHALL carry a `.godotengine/` entry.
+- R-2: `.gitignore` SHALL carry a `/.issues/` entry (the store mount, mirroring the `/.opencode/` deck-checkout entry's anchored form).
+- R-3 (SHALL NOT): The provenance comment SHALL NOT name the unrelated `catacomb-paws` project; the corrected comment SHALL state this repo's own never-commit boundary.
+- R-4 (preservation): Every other `.gitignore` entry SHALL remain byte-identical — the correction's diff SHALL show exactly the two added lines and the corrected comment line.
+- R-5: Both new entries SHALL take effect: `git check-ignore` names a `.gitignore` pattern for each path.
+- R-6 (absence): Parent `git status --porcelain` SHALL show neither `.godotengine/` nor `.issues/` after the fix.
+
+## Cost Frame
+
+- All checks are local read/status commands — near-zero.
+- SC-7 is the only check that actually observes the suppression (the failure mode is a staged ~140 MB tree or a staged store — costly to undo once committed); skipping it leaves the fix unverified.
+
+## Success criteria
+
+| ID | Criterion | Class | Instrument |
+|---|---|---|---|
+| SC-1 | `.gitignore` contains the exact `.godotengine/` line | structural | read-back of the file; assert the line exists |
+| SC-2 | `.gitignore` contains the exact `/.issues/` line | structural | read-back of the file; assert the line exists |
+| SC-3 | The provenance comment names no foreign project and states the boundary | structural | read-back of the comment line; assert `catacomb-paws` absent and a never-commit boundary stated |
+| SC-4 | The correction's diff shows exactly the three changed lines (two added, one corrected) | structural | `git diff` of `.gitignore`; assert the hunk set |
+| SC-5 | The engine path is ignored | structural | `git check-ignore -v -- .godotengine/Godot_v4.8-stable_linux.x86_64` exits 0 naming the `.gitignore` pattern |
+| SC-6 | The store-mount path is ignored | structural | `git check-ignore -v -- .issues/` exits 0 naming the `.gitignore` pattern |
+| SC-7 | Neither path appears in `git status --porcelain` | structural | create the `.godotengine/` directory with a probe file; run `git status --porcelain`; assert no `.godotengine/` or `.issues/` entry; remove the probe |
+
+> Full spec and plan artifacts: https://github.com/michael-conrad/inform7-godot-dev/tree/issues-data/8/
+> Artifacts pointer (AI-facing, branch-relative): `8/` on the `issues-data` branch.
