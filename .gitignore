@@ -12,3 +12,6 @@ downloads/
 .DS_Store
 # provisioned godot_mcp editor plugin (re-downloadable; pinned v1.0.8)
 dev/addons/godot_mcp/
+
+# deck checkout (its own repo, non-tracked; governance-owned)
+/.opencode/

@@ -8,10 +8,15 @@ NOTICE.md, mechanics in docs/godotengine-directory.md.
 ## Session floor
 
 1. Read this file at every session start.
-2. Roadmap work follows the submodule's `docs/roadmap/` — a phase is done only when its
+2. The **`.opencode/` deck checkout** is a non-tracked sub-repo of the shared agent deck
+   (`github.com/michael-conrad/.opencode`, branch `main`) — **read-only for this repo's work**:
+   floor-level function (skills incl. the shared `godot` card, hooks, session-init/tooling)
+   lives there; deck changes go through the deck's own governance, never from here. Start from
+   `.opencode/AGENTS.md` for the floor.
+3. Roadmap work follows the submodule's `docs/roadmap/` — a phase is done only when its
    **acceptance gate passes** (transcript/resource diff against the reference interpreter),
    mirroring the numbers game's gate-check discipline.
-3. Engine tooling: see the **Engine tooling** section below; `docs/godotengine-directory.md`
+4. Engine tooling: see the **Engine tooling** section below; `docs/godotengine-directory.md`
    is the authoritative record for pins, downloads, and procedures.
 
 ## Engine tooling (adapted, numbers-game lineage)
@@ -45,6 +50,6 @@ NOTICE.md, mechanics in docs/godotengine-directory.md.
 
 ## Boundaries
 
-- `.opencode/`, `.agents/` — not used/synced in this repo (deck changes live in the deck's own
-  governance; no studio deck is carried here by design).
+- `.opencode/` — **non-tracked sub-repo** (deck checkout; gitignored). Its content is governance-owned by
+  the deck repo; never commit, never hand-edit — deck updates arrive by its own maintenance (`git -C .opencode pull`).
 - Never commit provisioned binaries, story build artifacts, or editor caches.
