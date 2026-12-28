@@ -4,7 +4,7 @@
 
 **Problem Statement:** Two parent surfaces — `README.md` line 11 and `docs/repo-setup.md` step 2a — instruct `git submodule update --init --recursive`. The agent floor forbids any `--recursive` form of a git submodule command at the build-tooling severity class: submodule operations are per-path and non-recursive by construction. The repo's own docs therefore direct every future session to violate a binding rule.
 
-**Root Cause / Motivation:** The two docs were authored before the recursion prohibition was established; the recursive form was habit, never need — this repo has exactly one submodule and nothing nested.
+**Root Cause / Motivation:** The recursive form was never need — this repo has exactly one submodule and nothing nested (`.gitmodules`, verified 2026-12-28) — so the docs' clone-mode command carries recursion with nothing to recurse into; whatever the form's origin, it is now floor-forbidden and the docs still prescribe it.
 
 **Approach Chosen:** Replace both occurrences with the per-path non-recursive form `git submodule update --init dev/addons/glulxe_gd`, and verify the corrected command actually mounts the submodule in a fresh temp clone of the post-fix repo.
 

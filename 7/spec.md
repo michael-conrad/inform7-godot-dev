@@ -68,6 +68,7 @@ Observed failure: the three grep hits.
 
 | Source | Type | Location | Verification |
 |---|---|---|---|
+| Local-path first-add record (supports the Root Cause's sibling-checkout history) | doc | `docs/repo-setup.md` §"First-time-add note" (lines 20–27) | read 2026-12-28 |
 | Canonical build usage (`build_story.sh dev/addons/glulxe_gd/test/games/...`) | doc | parent `AGENTS.md` (harness section) | read 2026-12-28 |
 | Quickstart story-build line | doc | `README.md` line 13 | read 2026-12-28 |
 | Setup step 4 | doc | `docs/repo-setup.md` line 16 | read 2026-12-28 |
