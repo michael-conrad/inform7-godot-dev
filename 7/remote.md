@@ -34,9 +34,11 @@ Observed failure: the three grep hits.
 
 ## Cost Frame
 
-- SC-1/SC-2/SC-5: near-zero read checks.
-- SC-3: one docker build run (image pull on first use).
-- SC-4: a git-diff read, near-zero; skipping leaves the text-only claim unverified against a runtime file — the defect class this spec exists to avoid (a fix that changes runtime behavior).
+- SC-1: acting — three line read-backs, near-zero; skipping — the stale guidance stays undetected on the three surfaces.
+- SC-2: acting — one bounded grep, near-zero; skipping — residual sibling-path references survive uncorrected (the systemic guard).
+- SC-3: acting — one docker build run (image pull on first use); skipping — the corrected documented command remains unproven, the exact defect class this spec exists to remove.
+- SC-4: acting — a git-diff read, near-zero; skipping — the text-only claim stays unverified against a runtime file; a fix that changed runtime behavior would ship uncaught.
+- SC-5: acting — record read-back, near-zero; skipping — authoring-route compliance becomes unverifiable.
 
 ## Success criteria
 
