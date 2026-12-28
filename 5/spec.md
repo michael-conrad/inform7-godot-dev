@@ -43,7 +43,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - R-4: The story build pipeline SHALL work: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path (docker fallback path).
 - R-5: The headless smoke run SHALL show the complete boot chain: addon classes loaded AND story file present with a nonzero byte count.
 - R-6: The reference acceptance oracle SHALL build via `scripts/build_reference.sh`, producing an executable `.tools/ref-terp/bin/glulxe`.
-- R-7: The editor/MCP authoring route SHALL smoke-test: `./launch.sh --editor-only` reports `MCP service reachable at http://127.0.0.1:9080`, and the editor instance SHALL be stopped afterward (session-resource rule — never left idle).
+- R-7: The editor/MCP authoring route SHALL smoke-test: the MCP service SHALL be reachable at `http://127.0.0.1:9080` (fresh-launch: the launcher's own reachable line; adoption: the launcher's own curl probe run directly), and the editor instance SHALL be stopped afterward — or handed off, when another active session owns the adopted instance (session-resource rule — never left idle).
 - R-8: The harness entry SHALL respond through `scripts/run_tests.sh` (the deliberate roadmap-M0 `quit(2)` stub path executes).
 - R-9 (SHALL NOT): Provisioned/pinned artifacts (`.godotengine/`, `.tools/`, `.godot-home/`, `dev/builds/`, `dev/addons/godot_mcp/`) SHALL NOT appear in the parent's `git status` output after setup — the never-commit boundary holds.
 - R-10 (preservation): The tri-point version pin SHALL remain intact: engine binary 4.8-stable ↔ `dev/project.godot` `config/features` `"4.8"` ↔ `docs/godotengine-directory.md` pin record agree.
@@ -62,7 +62,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | SC-5 | The documented story-build command works in this folder | behavioral | run `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak`; assert exit 0 and `dev/builds/cloak.ulx` exists |
 | SC-6 | Smoke run prints `story file present: res://builds/cloak.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout (mirrored per R-3); match the line and parse N |
 | SC-7 | Reference oracle builds and is executable | behavioral | run `scripts/build_reference.sh`; `test -x .tools/ref-terp/bin/glulxe` |
-| SC-8 | Editor/MCP smoke reaches the MCP service and the editor is stopped afterward | behavioral | run `./launch.sh --editor-only`; capture the `MCP service reachable` line; then assert no editor process remains (pgrep the engine binary = none) |
+| SC-8 | The authoring route is reachable on :9080 and no editor is left running afterward | behavioral | run `./launch.sh --editor-only` in the background; capture its output. Fresh-launch path: assert the `MCP service reachable` line appears. Adoption path (the `adopting, not duplicating` line): run the launcher's own probe directly (`curl -s -o /dev/null --max-time 1 http://127.0.0.1:9080`) and assert it succeeds. Both paths: stop the verified editor (or record the handoff per R-7), then assert no editor process remains (`pgrep -f -- '--path <project-dir>'` empty) |
 | SC-9 | Harness entry executes the M0 stub path | behavioral | run `scripts/run_tests.sh`; capture the deliberate `quit(2)` exit and stub message |
 | SC-10 | No provisioned-artifact path appears in parent `git status` | structural | run `git status --porcelain`; assert no entry begins with `.godotengine/`, `.tools/`, `.godot-home/`, `dev/builds/`, or `dev/addons/godot_mcp/` |
 | SC-11 | Tri-point pin surfaces agree | structural | read the three surfaces (engine binary version probe, `config/features`, docs pin record) and assert all state 4.8 / 4.8-stable |
@@ -114,7 +114,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | Story build script (docker fallback) | code | `scripts/build_story.sh` | read 2026-12-28 |
 | Reference build script | code | `scripts/build_reference.sh` | read 2026-12-28 |
 | Harness entry (M0 `quit(2)` stub) | code | `scripts/run_tests.sh` | read 2026-12-28 |
-| MCP reachable string + editor lifecycle | code | `launch.sh` (line 81) | read 2026-12-28 |
+| MCP reachable string, adoption path, curl probe + editor lifecycle | code | `launch.sh` (lines 48–53 adoption, 74–82 probe loop + reachable line) | read 2026-12-28 |
 | Tri-point rule + lifecycle SOP | doc | `docs/godotengine-directory.md` | read 2026-12-28 |
 
 ## Cost Frame
@@ -124,7 +124,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - SC-3/SC-4/SC-6: headless runs cost seconds each; skipping leaves the M0 chain unverified — the folder's fitness is asserted, not demonstrated.
 - SC-5: docker image pull on first run (network); skipping leaves the smoke chain incomplete.
 - SC-7: one upstream clone + make (network, minutes, one-time); skipping leaves the acceptance oracle missing — every roadmap gate depends on it.
-- SC-8: one editor boot (~30–45 s) plus the mandatory stop; skipping leaves the mandated authoring route unverified ahead of the first real gdmcp edit.
+- SC-8: one editor boot (~30–45 s, fresh path; the adoption path substitutes a direct curl probe) plus the mandatory stop; skipping leaves the mandated authoring route unverified ahead of the first real gdmcp edit.
 - SC-9: seconds; skipping leaves the harness entry unproven.
 - SC-10/SC-11/SC-12: read-only checks, near-zero; skipping leaves boundary and pin regressions undetected.
 - SC-13: record read-back, near-zero; skipping leaves authoring-mandate compliance unverifiable.
@@ -139,13 +139,13 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | Provision download fails (network/sha256) | script exits nonzero naming the URL and the manual step; sha256 mismatch refuses install | report-with-evidence; re-run when network restored (never override the sha256) |
 | Docker image pull fails or docker absent | `build_story.sh` exits with the install-`inform7` hint | per `docs/repo-setup.md` failure map: install the inform7 CLI |
 | Editor not reachable on :9080 within ~45 s | launcher prints the not-reachable warning | failure map: editor still importing — wait/recheck; never leave the instance idle |
-| `launch.sh` finds an already-running editor | adopts it (idempotent) | stop after verification |
+| `launch.sh` finds an already-running editor | adopts it (idempotent); the reachable-line assertion is replaced by a direct curl probe of :9080 (the launcher's own check, `launch.sh` line 78) | stop the adopted editor after verification — unless another active session owns it, then record the handoff in the run report |
 | Submodule working tree dirty during setup | parent-side runs unaffected; plugin changes commit inside the submodule first | never edit plugin content from the parent side |
 | `dev/builds/` missing at build time | script `mkdir -p` creates it | none needed |
 | Godot-file wiring correction turns out to be needed post-provision | the edit routes through launch → gdmcp (R-11) | none — the mandate decides the route |
 
 ## Completion gate
 
-Every success criterion SC-1 … SC-13 passes before this deliverable is complete; partial setup is not permitted.
+Every success criterion SC-1 … SC-14 passes before this deliverable is complete; partial setup is not permitted.
 
 🤖 Co-authored with AI: build/plan agent (deepseek-v4-pro)
