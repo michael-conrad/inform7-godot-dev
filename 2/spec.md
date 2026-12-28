@@ -30,7 +30,7 @@ Parent-repo `.gitmodules` url and the submodule checkout's effective origin. No 
 - SC-1: executed read-back — `url = git@github.com:michael-conrad/inform7-godot.git` (post-`git submodule set-url`).
 - SC-2: executed read-back — origin fetch/push both the GitHub SSH URL.
 - R-3: `git submodule status` unchanged — `c0883ff` (verified during the same pass).
-- Delivered as parent commit `7a34415` on `feature/remote-setup` (pushed). Merge to `main` is the human gate; SC-3 completes post-merge.
+- Delivered as parent commit `33f2da5` on `feature/remote-setup` — the branch's original `7a34415` was rebased content-preserving (patch-id identical) onto the fetched trunk tip `b8be300` after PR #3 merged, then pushed with `--force-with-lease`; the rebased commit is the delivery identity at the PR create command. Merge to `main` is the human gate; SC-3 completes post-merge.
 
 ## Approach
 
