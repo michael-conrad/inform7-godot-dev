@@ -21,7 +21,10 @@ Observed failures: `.gitignore` content vs the docs' gitignored claims; `?? .iss
 
 ## Not Included
 
-- Other `.gitignore` cosmetic changes; other boundary docs; the sibling defects (#6, #7); the setup work (#5).
+- Other `.gitignore` cosmetic changes — the stated defects are the two missing entries and the foreign comment; no further cosmetic work is warranted by them.
+- Other boundary docs — the docs' "gitignored" claims become true once the ignore entries land; no doc edits are needed to satisfy the stated defects.
+- The sibling defects (#6, #7) — separate specs with their own surfaces; this spec touches `.gitignore` only.
+- The setup work (#5) — its provisioning is the consumer of this fix, not part of the correction.
 
 ## Requirements
 
