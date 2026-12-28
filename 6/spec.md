@@ -38,7 +38,8 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 | SC-1 | Both surfaces' command text equals the per-path form exactly | structural | read-back of the two lines and compare against `git submodule update --init dev/addons/glulxe_gd` |
 | SC-2 | No `--recursive` form remains in parent-owned files | structural | `grep -rn -- '--recursive'` over the parent tree excluding `.opencode/`, `.git/`, `.issues/`, and the submodule; zero matches |
 | SC-3 | The documented command mounts the submodule in a fresh clone | behavioral | clone the parent (local path or pushed branch) at the post-fix commit into a temp dir; run the documented command; assert the `GlkShim.gd` path exists |
-| SC-4 | The correction's diff touches only the two command lines | structural | `git diff` of the change; every hunk is one of the two command lines |
+| SC-4 | Step 2a's verification text remains byte-identical to its pre-correction value | structural | capture the verification-cell text before the edit; read it back after the edit; assert the two are identical |
+| SC-5 | The correction's diff shows only the command-token replacement on the two surfaces | structural | read `git diff`; assert each changed row differs only by `--init --recursive` → `--init dev/addons/glulxe_gd`; assert no other row changed |
 
 ## Dependencies
 
@@ -55,9 +56,9 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 | Requirement | Verified by |
 |---|---|
 | R-1 | SC-1 |
-| R-2 | SC-1 |
+| R-2 | SC-1, SC-4 |
 | R-3 | SC-2 |
-| R-4 | SC-4 |
+| R-4 | SC-5 |
 | R-5 | SC-3 |
 
 ## Documentation Sources
@@ -71,7 +72,7 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 
 ## Cost Frame
 
-- SC-1/SC-2/SC-4: near-zero read checks.
+- SC-1/SC-2/SC-4/SC-5: near-zero read checks (SC-4's pre-edit capture is one extra read; SC-5 reads the diff as content, not hunk counts).
 - SC-3: one temp clone + one submodule fetch (network; seconds-to-minutes). Skipping SC-3 leaves the corrected guidance unproven — the exact defect class this spec exists to remove.
 
 ## Edge Cases
@@ -84,6 +85,6 @@ Binding source: floor.md's recursion prohibition (deck rule). Observed failure: 
 
 ## Completion gate
 
-Every success criterion SC-1 … SC-4 passes before this deliverable is complete; partial correction is not permitted.
+Every success criterion SC-1 … SC-5 passes before this deliverable is complete; partial correction is not permitted.
 
 🤖 Co-authored with AI: build/plan agent (deepseek-v4-pro)
