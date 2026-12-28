@@ -1,55 +1,74 @@
 # AGENTS.md — inform7-godot-dev (parent dev-repo for the inform7-godot plugin)
 
-Purpose: actual development of the pure-GDScript Glulx runtime plugin (`addons/glulxe_gd`, the
-`inform7-godot` **submodule**) inside a vendored Godot 4.8-stable environment. The game-tooling
-layer is **adapted from mukunum-akisuwok-mayuk** (the numbers game) — provenance decisions in
-NOTICE.md, mechanics in docs/godotengine-directory.md.
+Purpose: development of the pure-GDScript Glulx runtime plugin (`addons/glulxe_gd`, the
+`inform7-godot` **submodule**) inside a vendored Godot 4.8-stable environment. The engine
+tooling layer is **adapted from mukunum-akisuwok-mayuk** (the numbers game) — adoption
+ledger in NOTICE.md, mechanics below.
 
 ## Session floor
 
-1. Read this file at every session start.
-2. The **`.opencode/` deck checkout** is a non-tracked sub-repo of the shared agent deck
-   (`github.com/michael-conrad/.opencode`, branch `main`) — **read-only for this repo's work**:
-   floor-level function (skills incl. the shared `godot` card, hooks, session-init/tooling)
-   lives there; deck changes go through the deck's own governance, never from here. Start from
-   `.opencode/AGENTS.md` for the floor.
-3. Roadmap work follows the submodule's `docs/roadmap/` — a phase is done only when its
-   **acceptance gate passes** (transcript/resource diff against the reference interpreter),
-   mirroring the numbers game's gate-check discipline.
-4. Engine tooling: see the **Engine tooling** section below; `docs/godotengine-directory.md`
-   is the authoritative record for pins, downloads, and procedures.
+1. `.opencode/` is a **non-tracked sub-repo** — the shared agent deck (branch `main`), read-only
+   for this repo: never commit to it or hand-edit it; updates arrive via `git -C .opencode pull`.
+   The agent instruction floor is `.opencode/floor.md`.
+2. Roadmap work follows `dev/addons/glulxe_gd/docs/roadmap/` (the plugin submodule) — a phase is
+   done only when its **acceptance gate passes** (transcript/resource diff against the reference
+   interpreter).
+3. Parent-repo docs: `docs/godotengine-directory.md` is the authoritative record for engine pins,
+   download URLs, sha256, and procedures, and `docs/repo-setup.md` carries the ordered setup
+   sequence and failure map.
 
-## Engine tooling (adapted, numbers-game lineage)
+## Engine tooling — run the provisioner first
 
-- `bash scripts/provision-godot.sh` — idempotent: vendored **Godot 4.8-stable** editor binary
-  (`.godotengine/`, sha256-verified), **gdmcp CLI 1.0.8** (`.tools/gdmcp/bin/`), and the
-  **godot_mcp editor plugin 1.0.8** (`dev/addons/godot_mcp/`). All gitignored artifacts.
-- `./launch.sh` — engine launcher: co-processes the editor + MCP service (loopback **:9080**),
-  session-fenced, Xvfb-default, idempotent (adopts a running editor). `--editor-only` /
-  `--no-opencode` / `LAUNCH_DISPLAY=live` semantics identical to the numbers game.
-- **gdmcp-primary rule**: the gdmcp CLI is the primary agent interaction path with the editor.
-  **Authoring mandate**: Godot file/scene/project-config edits go through the gdmcp route
-  (launch → MCP), never around it. Exception: the committed bootstrap trio
-  (`dev/project.godot`, `dev/scenes/dev_main.tscn`, `dev/scripts/dev_player.gd`) was
-  hand-authored pre-provision, provenance-noted; further edits route through MCP.
-- Headless work: `scripts/godot.sh` (isolated editor home, XDG-scoped — session-resource hygiene
-  from the numbers game: an editor instance is never an idle fixture; stop it or hand it off).
-- Headless **audio**: when M5 sound tests land, headless runs use an explicit real audio
-  route (never the dummy driver) — numbers game SOP, adopted.
-- Tri-point pinning: binary filename ↔ `dev/project.godot` features ↔ docs/godotengine-directory.md.
-  Bump all three; re-test launcher + harness after any engine bump.
+```sh
+scripts/provision-godot.sh     # one-shot on a fresh checkout; idempotent (also restores mismatched pins)
+```
 
-## Repo layout
+- `./launch.sh` — co-processes the editor and the godot_mcp plugin, which serves the **gdmcp CLI**
+  on loopback **:9080**. Idempotent (adopts an already-running editor). Flags: `--editor-only` /
+  `--no-opencode`; `LAUNCH_DISPLAY=live` opts out of the Xvfb default. From inside an OpenCode
+  session, the launcher never nests another client (session fence).
+- **gdmcp-primary rule**: the gdmcp CLI is the agent's primary interaction path with the editor,
+  and **all Godot file/scene/project-config edits route through launch → gdmcp, never hand-edits**.
+  Only exception: the hand-authored bootstrap trio (`dev/project.godot`, `dev/scenes/dev_main.tscn`,
+  `dev/scripts/dev_player.gd`), pre-provision and provenance-commented.
+- The OpenCode config (`.opencode/opencode.jsonc`) defines no Godot MCP remote (checked
+  2026-12-27) — the in-editor plugin is the only MCP transport for this project.
+- Ad-hoc headless engine calls go through `scripts/godot.sh` (isolated editor home under
+  `.godot-home/`, XDG-scoped) — not a bare `.godotengine/` binary invocation.
+- An editor instance is a **session resource, never an idle fixture**: stop it or hand it off
+  when work completes.
+- Tri-point version pin: binary filename ↔ `dev/project.godot` `config/features` ↔
+  `docs/godotengine-directory.md`. Bump all three together; re-test the launcher and harness
+  after any engine bump.
 
-- `dev/` — the Godot project (parent-owned): `project.godot`, `scenes/`, `scripts/`, `builds/` (gitignored).
-- `dev/addons/glulxe_gd/` — **the plugin submodule**. All plugin work happens in the submodule's
-  repo, committed there, not in the parent.
-- `dev/addons/godot_mcp/` — provisioned plugin (gitignored, pinned v1.0.8).
-- `scripts/` — tooling. `test/builds/` artifact rule: story builds land in `dev/builds/` (gitignored).
-- `.godotengine/`, `.tools/`, `.godot-home/` — provisioned/never-committed.
+## Harness & acceptance (state as of 2026-12-27)
+
+```sh
+scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak  # → dev/builds/cloak.ulx
+scripts/build_reference.sh     # upstream glulxe+cheapglk → .tools/ref-terp/bin/glulxe (the acceptance oracle)
+scripts/run_tests.sh           # turn-diff harness entry — deliberate quit(2) stub until roadmap M1
+```
+
+- Story builds need a local `inform7` CLI or docker (community compiler image); the Inform compiler
+  is an offline build step only, never shipped.
+- Acceptance is the transcript/resource diff against the reference interpreter — a local run does
+  not green-light a roadmap phase. There is no CI (no `.github/`): all verification here is local.
+- From roadmap M5 on, headless sound tests use an explicit real-audio route — never the dummy driver.
+
+## Repo layout & submodule discipline
+
+- `dev/` — parent-owned Godot project: `project.godot`, `scenes/`, `scripts/`, `builds/` (gitignored).
+- `dev/addons/glulxe_gd/` — **the plugin submodule**: all plugin work is committed in that repo,
+  then the parent commits the pointer bump — never edit plugin content from the parent side.
+- Story builds land in `dev/builds/` (gitignored). `.godotengine/`, `.tools/`, `.godot-home/`, and
+  `dev/addons/godot_mcp/` are provisioned/pinned artifacts, never committed.
+- The submodule's recorded URL is a **local path** (`/home/muksihs/git/inform7-godot` — a
+  first-add artifact recorded in `.gitmodules`). Once the parent repo gains a real remote, repoint
+  once (`git submodule set-url dev/addons/glulxe_gd <real-url>`); submodule fetches depend on it.
 
 ## Boundaries
 
-- `.opencode/` — **non-tracked sub-repo** (deck checkout; gitignored). Its content is governance-owned by
-  the deck repo; never commit, never hand-edit — deck updates arrive by its own maintenance (`git -C .opencode pull`).
+- `.opencode/` — governance-owned deck checkout: never commit, never hand-edit.
 - Never commit provisioned binaries, story build artifacts, or editor caches.
+
+🤖 Co-authored with AI: GLM-5.3-Flash (glm-5.3-flash)
