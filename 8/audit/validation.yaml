@@ -1,0 +1,30 @@
+spec:
+  - cycle: 1
+    verdict: FAIL
+    findings:
+      - class: "layout non-conformance (defect class 9), Not Included section"
+        ground: >-
+          The Not Included section named four exclusions as a bare
+          enumeration with no per-exclusion rationale, which the structure
+          standard's section 2 mandates.
+    remediation: >-
+      Per-exclusion rationales added to Not Included. In the same workflow
+      the author recast SC-4's instrument from hunk-granularity to a
+      content-level diff assertion (the same incapable-instrument class
+      found on the sibling recursive-form spec) and later added per-SC
+      skipping-cost prongs to the Cost Frame and recast the Root Cause to
+      sourced current-state facts (the fabricated-claims class found on
+      sibling reviews); all re-reviewed in cycles 2 and 3.
+  - cycle: 2
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings; negative-space and repo-boundary checks all
+      affirmative.
+  - cycle: 3
+    verdict: PASS
+    findings: []
+    note: >-
+      Terminal cycle (reviewing the Cost Frame and Root Cause amendments):
+      zero findings; negative-space and repo-boundary checks all
+      affirmative.

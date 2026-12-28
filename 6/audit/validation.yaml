@@ -1,0 +1,40 @@
+spec:
+  - cycle: 1
+    verdict: FAIL
+    findings:
+      - class: "traceability family with the incapable-instrument shape (defect class 5)"
+        ground: >-
+          R-2's verification-text preservation clause had no criterion
+          capable of observing it: the command and the verification text sit
+          on the same markdown table row, so the hunk-granular instruments
+          could not detect an edit to the verification cell.
+    remediation: >-
+      SC-4 reworked to a pre-edit capture plus post-edit read-back compare
+      of the verification text; SC-5 added as a content-level diff-delta
+      check (each changed row differs only by the command-token replacement).
+  - cycle: 2
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings. After this verdict the author added per-exclusion
+      rationales to Not Included and per-SC skipping-cost prongs to the Cost
+      Frame (classes surfaced on sibling reviews); both were re-reviewed in
+      cycle 3.
+  - cycle: 3
+    verdict: FAIL
+    findings:
+      - class: "fabricated claims (analysis family)"
+        ground: >-
+          The Root Cause asserted two unverifiable historical claims (the
+          docs predating the prohibition; the recursive form being habit)
+          with no cited source.
+    remediation: >-
+      Root Cause recast to sourced current-state facts: the repo has one
+      submodule with nothing nested (.gitmodules), and the form is
+      floor-forbidden regardless of origin.
+  - cycle: 4
+    verdict: PASS
+    findings: []
+    note: >-
+      Terminal cycle: zero findings; negative-space and repo-boundary checks
+      all affirmative.

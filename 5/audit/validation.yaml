@@ -1,0 +1,62 @@
+spec:
+  - cycle: 1
+    verdict: PASS
+    findings: []
+    note: >-
+      Fresh-context review of the as-filed draft; zero findings; negative-space
+      and repo-boundary checks all affirmative.
+  - cycle: 2
+    verdict: FAIL
+    findings:
+      - class: "incapable instrument (defect class 5)"
+        ground: >-
+          SC-4/SC-6 capture stdout, but the smoke controller writes its
+          transcript only to the RichTextLabel (no print call), so the
+          asserted lines never reach the captured channel.
+      - class: "layout non-conformance (defect class 9), Cost Frame"
+        ground: >-
+          The Cost Frame carried no rows for SC-2 and SC-7.
+      - class: "negative-space negation gap"
+        ground: >-
+          The developer's byte-verification prohibition was recorded only in
+          User Intent, not as a section-3 SHALL NOT requirement with a
+          criterion.
+    remediation: >-
+      R-3 gained the stdout transcript mirror clause; R-13/SC-14 added
+      (no instrument byte-verifies compiler output); Cost Frame completed
+      for SC-2 and SC-7.
+  - cycle: 3
+    verdict: FAIL
+    findings:
+      - class: "internal contradiction"
+        ground: >-
+          The completion gate enumerated SC-1 through SC-13 while the
+          criterion set contains SC-14.
+      - class: "gap analysis"
+        ground: >-
+          SC-8's instrument asserts the launcher's MCP-reachable line, which
+          the launcher never emits on the adoption path (an already-running
+          editor).
+    remediation: >-
+      Gate extended to SC-1 through SC-14; R-7/SC-8 reworked to cover both
+      launcher paths, adoption probed with the launcher's own curl check.
+  - cycle: 4
+    verdict: FAIL
+    findings:
+      - class: "internal contradiction with an ambiguity facet"
+        ground: >-
+          SC-8's unconditional no-process assertion is unsatisfiable on
+          R-7's sanctioned handoff branch (the adopted editor stays running
+          by definition).
+    remediation: >-
+      Structural re-evaluation (count trigger at cycle 4): outcome Sound -
+      the artifact's structure stands; the revision is the higher-level fix
+      of breaking up the composite SC-8: SC-8 is now lifecycle-only (stop or
+      recorded handoff, branched by the ownership fact), SC-15 is
+      reachability-only (fresh-launch line or direct curl probe).
+  - cycle: 5
+    verdict: PASS
+    findings: []
+    note: >-
+      Terminal cycle: zero findings; negative-space and repo-boundary checks
+      all affirmative.
