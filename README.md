@@ -8,7 +8,7 @@ vendored engine, and the tooling.
 ## Quickstart
 
 ```sh
-git submodule update --init --recursive       # mount the plugin (dev/addons/glulxe_gd)
+git submodule update --init dev/addons/glulxe_gd       # mount the plugin (dev/addons/glulxe_gd)
 scripts/provision-godot.sh                    # vendored Godot 4.8-stable + gdmcp CLI + godot_mcp plugin
 scripts/build_story.sh ../inform7-godot/test/games/cloak_of_darkness/cloak.ni cloak
 ./launch.sh --editor-only                     # editor + MCP service (loopback :9080)
