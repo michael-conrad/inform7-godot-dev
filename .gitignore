@@ -1,0 +1,14 @@
+# project-local isolated tools + engine (never committed; catacomb-paws house policy)
+.tools/
+# Godot editor caches
+dev/.godot/
+*.import
+# isolated editor homes (XDG_* isolation; see scripts/godot.sh)
+.godot-home/
+# build artifacts
+dev/builds/
+downloads/
+*.log
+.DS_Store
+# provisioned godot_mcp editor plugin (re-downloadable; pinned v1.0.8)
+dev/addons/godot_mcp/

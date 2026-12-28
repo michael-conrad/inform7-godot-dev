@@ -1,0 +1,48 @@
+# Repo setup & submodule-import spec — inform7-godot-dev
+
+The ordered sequence for standing this parent dev-repo up and importing the
+`inform7-godot` plugin submodule. Each step carries its **verification evidence**; do not
+skip a verification.
+
+## Sequence
+
+| # | Step | Command | Verification |
+|---|------|---------|--------------|
+| 1 | **Clone parent** | `git clone <parent-url> informat7-godot-dev && cd inform7-godot-dev` | `git submodule status` shows `dev/addons/glulxe_gd` at a commit |
+| 2 | **Import submodule** (first time) | `git submodule add <inform7-godot-url> dev/addons/glulxe_gd` | `.gitmodules` has the entry; `git submodule status` shows plugin main |
+| 2a | Clone-mode import (later machines) | `git submodule update --init --recursive` | submodule files exist: `dev/addons/glulxe_gd/addons/glulxe_gd/glk/GlkShim.gd` |
+| 3 | **Provision engine tooling** | `scripts/provision-godot.sh` | prints `godot: provisioned`, `gdmcp: provisioned`, `godot_mcp: provisioned`; `.godotengine/Godot_v4.8-stable_linux.x86_64 --version` → `4.8.stable…` |
+| 4 | **Story build** (offline compiler) | `scripts/build_story.sh ../inform7-godot/test/games/cloak_of_darkness/cloak.ni cloak` | `dev/builds/cloak.ulx` exists and is ~1 MB of Glulx bytecode |
+| 5 | **Headless harness** (M1+) | `scripts/run_tests.sh` | turn-diff oracle runs; M0 = deliberate `quit(2)` stub |
+| 6 | **Editor/MCP session** (authoring mandate) | `./launch.sh --editor-only` | `MCP service reachable at http://127.0.0.1:9080`; gdmcp CLI can route editor work |
+
+## First-time-add note (this machine)
+
+The initial add was done with a **local absolute path** before any remote existed:
+
+```
+git submodule add /home/muksihs/git/inform7-godot dev/addons/glulxe_gd
+```
+
+Recorded in `.gitmodules` as `url = /home/muksihs/git/inform7-godot`. When the parent gains
+a remote, repoint it once:
+
+```sh
+git submodule set-url dev/addons/glulxe_gd <real-inform7-godot-url>
+```
+
+## Failure map
+
+| Symptom | Cause / fix |
+|---|---|
+| `godot: present but not 4.8-stable — restoring` | stale/mismatched binary; script restores atomically; nothing to do |
+| `sha256 mismatch … refusing to install` | upstream asset changed or corrupted download — do not override; re-verify against docs/godotengine-directory.md record first |
+| `godot_mcp: cloning failed` | use `PLUGIN_LOCAL_SOURCE=<dir-with-plugin.cfg>` vendored copy (e.g. the numbers game's `…/mukunum-akisuwok-mayuk/addons/godot_mcp`), or manual clone into `dev/addons/godot_mcp` |
+| MCP not reachable after `launch.sh` 45 s | editor still booting (slow import) or plugin disabled — check Godot editor plugin panel; gdmcp calls fail until `:9080` answers |
+| `no inform7 CLI and no docker` | install one; the Inform compiler is an **offline build step only**, never shipped |
+| Submodule dirty after plugin dev | commit inside the submodule repo, then commit the parent's gitlink bump |
+
+## Boundaries (already enforced by `.gitignore` + AGENTS.md)
+
+- No Godot project files from the plugin side: the plugin repo carries none; parent owns `dev/project.godot`.
+- Never commit: `.godotengine/`, `.tools/`, `.godot-home/`, `dev/builds/`, `dev/addons/godot_mcp/` (provisioned, pinned v1.0.8).
