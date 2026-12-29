@@ -12,8 +12,20 @@ mkdir -p "$OUT"
 if command -v inform7 >/dev/null 2>&1; then
   inform7 -compile -o "$OUT/$NAME.ulx" "$SRC"   # TODO(M0): validate CLI flags against installed version
 elif command -v docker >/dev/null 2>&1; then
-  docker run --rm -v "$ROOT:/work" alanbchristie/inform-compiler \
-    inform7 -compile -o "/work/dev/builds/$NAME.ulx" "/work/$SRC"
+  # The alanbchristie/inform-compiler image's entrypoint expects a story
+  # "project" dir at /story.inform with Source/story.ni, and emits
+  # /story.inform/story.ulx. Stage the layout in a temp dir, run, copy out.
+  STAGE="$(mktemp -d "${TMPDIR:-/tmp}/inform-build.XXXXXX")" || exit 1
+  mkdir -p "$STAGE/Source"
+  cp "$ROOT/$SRC" "$STAGE/Source/story.ni"
+  if docker run --rm -v "$STAGE:/story.inform" alanbchristie/inform-compiler; then
+    mv "$STAGE/story.ulx" "$OUT/$NAME.ulx"
+    rm -rf "$STAGE"
+    exit 0
+  fi
+  CODE=$?
+  rm -rf "$STAGE"
+  exit $CODE
 else
   echo "no inform7 CLI and no docker; install one (see docs)" >&2; exit 1
 fi
