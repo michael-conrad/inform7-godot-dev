@@ -2,6 +2,14 @@
 ## Wires the ADDON's GlkShim/GlulxeVM surface to this scene's nodes so M0 can
 ## smoke-check the chain: addon present, engine provisioned, story file loadable.
 ## Deeper wiring (real event flow) lands at roadmap M2 (see submodule docs/roadmap).
+##
+## Provenance (inform7-godot-dev#5, 2026-12-29): post-provision edit routed
+## through launch -> gdmcp (`.godotengine/` present — bootstrap exception
+## closed). Change: `_print` mirrors transcript lines to stdout (`print`) so
+## headless captures witness the wiring (spec R-3). The preload paths below
+## stay as-authored pending the canonical mount-path resolution tracked in
+## sibling issue michael-conrad/inform7-godot-dev#13 (the plugin is not
+## resolvable at res://addons/glulxe_gd under the current mount).
 
 extends Control
 
@@ -21,7 +29,7 @@ func _ready() -> void:
 	_print("addon classes loaded (GlulxeVM, GlkShim)")
 	# --- story file (built offline by scripts/build_story.sh)
 	var story_path := "res://builds/disenchantment-bay.ulx"
-	if ResourceLoader.exists(story_path):
+	if FileAccess.file_exists(story_path):  # raw Glulx image: unknown extension importer never registers; ResourceLoader.exists cannot witness it
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(story_path)
 		_print("story file present: %s (%d bytes)" % [story_path, bytes.size()])
 	else:
@@ -29,6 +37,7 @@ func _ready() -> void:
 	_print("M0 status: skeleton active; VM opcodes land in M1 (roadmap)")
 
 func _print(line: String) -> void:
+	print(line)  # stdout mirror (R-3): headless captures witness the wiring
 	_text.append_text(line + "\n")
 
 func _on_line_input(_win_id: int, _text_in: String) -> void:
