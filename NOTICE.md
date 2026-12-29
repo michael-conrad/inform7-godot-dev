@@ -9,7 +9,9 @@
 - **glulxe / Glulx / cheapglk** (MIT, Andrew Plotkin) — carried by the `inform7-godot`
   submodule (see its NOTICE.md).
 - **Inform 7 compiler** (Artistic-2.0) — invoked offline for test-story builds only, never shipped.
-- **Cloak of Darkness** test data — see the submodule's `test/games/cloak_of_darkness/README.md`.
+- **Disenchantment Bay** sample test data (`dev/test/games/disenchantment-bay/`) — verbatim
+  upstream from the Inform distribution's own sample projects (`ganelson/inform`;
+  Artistic-2.0 repo); provenance, route, and terminal shape in that folder's `README.md`.
 
 ## Tooling adoption ledger (numbers game → this repo; the anti-cargo-cult record)
 

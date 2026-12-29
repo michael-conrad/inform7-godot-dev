@@ -20,12 +20,12 @@ func _ready() -> void:
 	glk_shim.ev_line_input.connect(_on_line_input)
 	_print("addon classes loaded (GlulxeVM, GlkShim)")
 	# --- story file (built offline by scripts/build_story.sh)
-	var story_path := "res://builds/cloak.ulx"
-	if ResourceLoader.exists("res://builds/cloak.ulx"):
+	var story_path := "res://builds/disenchantment-bay.ulx"
+	if ResourceLoader.exists(story_path):
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(story_path)
 		_print("story file present: %s (%d bytes)" % [story_path, bytes.size()])
 	else:
-		_print("no story build yet — run: scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak")
+		_print("no story build yet — run: scripts/build_story.sh \"dev/test/games/disenchantment-bay/Disenchantment Bay.i7\" disenchantment-bay")
 	_print("M0 status: skeleton active; VM opcodes land in M1 (roadmap)")
 
 func _print(line: String) -> void:
