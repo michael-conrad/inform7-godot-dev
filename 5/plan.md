@@ -46,10 +46,10 @@ Item ordering states one deliverable chain; each item's run output is its eviden
   - Instrument: exit code 0; output contains no `SCRIPT ERROR`/`ERROR:`/missing-dependency lines (grep-filtered capture).
   - Guard: the run must not create tracked files — SC-10's git-status check after the run.
 
-- **I-5 — R-3 stdout transcript mirror (the one authored edit)**
-  - Deliverable: `dev/scripts/dev_player.gd` `_print` gains a `print()` stdout mirror, so headless captures witness the wiring. Edit routes through launch → gdmcp (R-11: provisioning done ⇒ bootstrap exception closed) — gdmcp command surface discovered from the running MCP service.
-  - RED: current `_print` (read 2026-12-29) writes only to the RichTextLabel — a headless run's captured stdout carries none of the asserted SC-4/SC-6 lines.
-  - GREEN: add the stdout `print` inside `_print` (minimal change; keeps `_on_line_input` echo intact). Provenance note naming provisioned-state fact + gdmcp route rides the work record (SC-13).
+- **I-5 — R-3 stdout transcript mirror + wiring correction (the authored edit)**
+  - Deliverable: `dev/scripts/dev_player.gd` gains (a) the `print()` stdout mirror inside `_print`, so headless captures witness the wiring, and (b) the wiring correction the SC-3 import run evidenced: the two preloads point at the plugin content's real mounted path (`res://addons/glulxe_gd/addons/glulxe_gd/vm/GlulxeVM.gd`, `…/glk/GlkShim.gd` — the mount layout `docs/repo-setup.md` step 2a itself verifies). Edit routes through launch → gdmcp (R-11: provisioning done ⇒ bootstrap exception closed) — gdmcp command surface discovered from the running MCP service. The remaining `project.godot` enablement/mount mismatch is NOT fixed here — it is a filed sibling defect (see Deferrals).
+  - RED: current `_print` (read 2026-12-29) writes only to the RichTextLabel — a headless run's captured stdout carries none of the asserted SC-4 lines; and the SC-3 run capture (executed 2026-12-29) shows `SCRIPT ERROR: Preload file "res://addons/glulxe_gd/vm/GlulxeVM.gd" does not exist` — the wiring cannot boot headless at all.
+  - GREEN: add the stdout `print` inside `_print` (minimal change; keeps `_on_line_input` echo intact) and correct the two preload paths to the mounted layout. Provenance note naming provisioned-state fact + gdmcp route rides the work record (SC-13).
   - Tier marks: instrument class — fact check (headless run capture); no authored test file (the headless-run capture is the SC's own instrument class per the spec).
   - Instrument: SC-4's headless run capture (after I-6's build run) asserting the exact `addon classes loaded (GlulxeVM, GlkShim)` line — the post-build capture in I-6's instrument also carries the SC-4 line assertion.
   - Guard: `_on_line_input` behavior and RichTextLabel output unchanged — the headless run still shows the appends in the transcript path (behavioral preservation read during the SC-4 run); scene wiring untouched.
@@ -142,7 +142,7 @@ Reasons: provisioning creates the `.godotengine/` binary every `godot.sh` call (
 
 ## Deferrals
 
-- Defects discovered during setup → sibling issue filings per spec Not-Included (route: `issues` card), never ad-hoc fixes in this cycle.
+- Defects discovered during setup → sibling issue filings per spec Not-Included (route: `issues` card), never ad-hoc fixes in this cycle. One such defect already encountered: the parent plugin-path/mount mismatch (`project.godot` enablement references `res://addons/glulxe_gd/plugin.cfg`, which does not exist under the documented mount layout; plugin not actually loadable in the parent project) — filed as a sibling issue, not fixed here.
 - The gdmcp edit command surface for I-5 → discovered live from the running MCP service (route: the provisioned tool's own `--help`/docs at execution time), not pre-specified.
 - Fresh-launch vs adoption on I-9 → runtime fact (whether an editor instance is already running); both paths instrumented, the branch decided by the launcher's own output (spec SC-8/SC-15).
 - The tagged-SHA duty on the I-2 pointer capture → owned by `git-workflow-branch` rule 3 as deck discipline (a precondition of recording the pointer), verified at PR creation by `git-workflow-pr` §2(d-2); not a spec-SC work item.
