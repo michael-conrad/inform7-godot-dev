@@ -15,7 +15,7 @@
 **Key Design Decisions:**
 1. Provisioning runs the repo's idempotent provisioner — it restores mismatched pins instead of failing.
 2. Every post-provision Godot file/scene/config edit routes through launch → gdmcp (bootstrap exception applies only pre-provision — fact-decidable at edit time).
-3. The story build uses the submodule's canonical source path `dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni` with the docker fallback (no `inform7` CLI on this machine — verified 2026-12-28).
+3. The story build uses the parent-side adopted sample `dev/test/games/disenchantment-bay/Disenchantment Bay.i7` with the docker fallback (no `inform7` CLI on this machine — verified 2026-12-28; adopted-sample route landed via inform7-godot-dev#10, 2026-12-29).
 4. The editor launch is a bounded verification step with stop-after discipline (editor = session resource, never idle fixture — `docs/godotengine-directory.md` lifecycle SOP).
 
 **User Intent / Original Prompt:** Developer statements (2026-12-28):
@@ -24,6 +24,10 @@
 - "do not do byte verification checks on things the compiler already handles" — instruments SHALL NOT byte-verify compiler output; the setup's claim is that the documented pipeline works, not that the compiler's product is valid.
 
 Observed state (2026-12-28): provisioning never run; no story build; bootstrap files present; submodule mounted and clean; docker present; `inform7` CLI absent.
+
+Observed state (2026-12-29, re-evaluation): provisioning still never run (`.godotengine/`, `.tools/gdmcp/`, `.godot-home/`, `dev/addons/godot_mcp/` all absent); the story-build pipeline has been exercised via #10 (docker route) — `dev/builds/disenchantment-bay.ulx` exists; the reference oracle is built and executable (`.tools/ref-terp/bin/glulxe`); submodule at `890b319` (three roadmap-relevant commits since `c0883ff`), parent-side pointer-bump commit pending; `inform7` CLI still absent.
+
+**Revision record (2026-12-29):** re-evaluation against the roadmap updates landing in the submodule after the original read (`c0883ff` → `890b319`): (1) inform7-godot#1 removed the unbuildable stale cloak_of_darkness sample — the original R-4/SC-5 command referenced that removed path; R-4/SC-5/SC-6 updated to #10's adopted-sample build command (`dev/test/games/disenchantment-bay/Disenchantment Bay.i7` → `dev/builds/disenchantment-bay.ulx`), and `dev_player.gd`'s runtime strings now name `res://builds/disenchantment-bay.ulx`, so SC-6's instrument target follows. (2) Roadmap M1 RNG amendment (exact xoshiro128** port; seed 0 = native entropy carve-out, commit `dc26fc1`) and M3 save-format decision (glulx-compatible, reference serial.c format, commit `3ef04a7`) land outside this spec's folder-setup scope — no criterion change. (3) Dependencies and observed state reconciled: siblings #6/#7/#8/#10 landed; provisioning still never run. Scope unchanged: stand up the M0 work folder (provisioning, wiring smoke, oracle, harness entry).
 
 ## Not Included
 
@@ -38,7 +42,7 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 - R-1: The engine tooling SHALL be provisioned by `scripts/provision-godot.sh` (idempotent): the vendored Godot 4.8-stable binary at `.godotengine/` (reports `4.8.stable` via `--version`), the gdmcp CLI v1.0.8 at `.tools/gdmcp/bin/gdmcp`, and the godot_mcp plugin v1.0.8 at `dev/addons/godot_mcp/`.
 - R-2: The glulxe_gd addon SHALL be enabled in `dev/project.godot` (`editor_plugins` includes `res://addons/glulxe_gd/plugin.cfg`) and the project SHALL import headlessly with the addon present (`scripts/godot.sh --headless --import` exits 0 without missing-dependency errors).
 - R-3: The dev scene SHALL carry roadmap M0's minimal wiring — `GlkShim` bound to the UI nodes (TextBox/Status/Input) — and a headless run SHALL demonstrate it at runtime: the smoke controller SHALL mirror its transcript lines to stdout (`print`), so the headless capture witnesses the wiring.
-- R-4: The story build pipeline SHALL work: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path (docker fallback path).
+- R-4: The story build pipeline SHALL work: `scripts/build_story.sh "dev/test/games/disenchantment-bay/Disenchantment Bay.i7" disenchantment-bay` exits 0 and produces `dev/builds/disenchantment-bay.ulx` at the expected path (docker fallback path).
 - R-5: The headless smoke run SHALL show the complete boot chain: addon classes loaded AND story file present with a nonzero byte count.
 - R-6: The reference acceptance oracle SHALL build via `scripts/build_reference.sh`, producing an executable `.tools/ref-terp/bin/glulxe`.
 - R-7: The editor/MCP authoring route SHALL smoke-test: the MCP service SHALL be reachable at `http://127.0.0.1:9080` (fresh-launch: the launcher's own reachable line; adoption: the launcher's own curl probe run directly), and the editor instance SHALL be stopped afterward — or handed off, when another active session owns the adopted instance (session-resource rule — never left idle).
@@ -71,8 +75,8 @@ Observed state (2026-12-28): provisioning never run; no story build; bootstrap f
 | SC-2 | `dev/project.godot` `editor_plugins` contains `res://addons/glulxe_gd/plugin.cfg` | structural | read-back of the `enabled` line |
 | SC-3 | Headless import of the dev project succeeds with the addon mounted | behavioral | run `scripts/godot.sh --headless --import`; exit code 0 and no error lines |
 | SC-4 | Headless run prints `addon classes loaded (GlulxeVM, GlkShim)` | behavioral | run the dev project headless; capture stdout (the controller mirrors its transcript there per R-3); assert the exact line |
-| SC-5 | The documented story-build command works in this folder | behavioral | run `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak`; assert exit 0 and `dev/builds/cloak.ulx` exists |
-| SC-6 | Smoke run prints `story file present: res://builds/cloak.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout (mirrored per R-3); match the line and parse N |
+| SC-5 | The documented story-build command works in this folder | behavioral | run `scripts/build_story.sh "dev/test/games/disenchantment-bay/Disenchantment Bay.i7" disenchantment-bay`; assert exit 0 and `dev/builds/disenchantment-bay.ulx` exists |
+| SC-6 | Smoke run prints `story file present: res://builds/disenchantment-bay.ulx (N bytes)` with N > 0 | behavioral | headless run; capture stdout (mirrored per R-3); match the line and parse N |
 | SC-7 | Reference oracle builds and is executable | behavioral | run `scripts/build_reference.sh`; `test -x .tools/ref-terp/bin/glulxe` |
 | SC-8 | The verified editor does not outlive the smoke (R-7's lifecycle clause holds) | behavioral | after the reachability check: on the stop branch, stop the verified instance and assert `pgrep -f -- '--path <project-dir>'` is empty; on the handoff branch (another active session owns the adopted instance), assert the run report records the handoff |
 | SC-15 | The MCP service is reachable at :9080 | behavioral | run `./launch.sh --editor-only` in the background; capture its output. Fresh-launch path: assert the `MCP service reachable` line appears. Adoption path (the `adopting, not duplicating` line): run the launcher's own probe directly (`curl -s -o /dev/null --max-time 1 http://127.0.0.1:9080`) and assert it succeeds |
