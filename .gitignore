@@ -1,5 +1,8 @@
-# project-local isolated tools + engine (never committed; catacomb-paws house policy)
+# project-local isolated tools + engine (never committed)
 .tools/
+# vendored Godot engine tree (provisioner artifact) + agent issue-store mount
+.godotengine/
+/.issues/
 # Godot editor caches
 dev/.godot/
 *.import
