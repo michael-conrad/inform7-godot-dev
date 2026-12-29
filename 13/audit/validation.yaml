@@ -14,3 +14,30 @@ spec:
       Developer deferral recorded in the spec's User Intent field
       (2026-12-29: "I have no clue, you wrote the specs, not me.").
       Approval and plan/implementation gates remain developer-owned.
+  - cycle: 1
+    verdict: FAIL
+    findings:
+      - class: "fabricated-claims"
+        ground: >-
+          Root Cause asserted "Godot has no resource-path remap mechanism"
+          — an engine-wide negative existential, unverified and load-bearing.
+      - class: "cross-reference-sufficiency (symlink premise)"
+        ground: >-
+          Approach Chosen premised the solution on "Godot follows the
+          symlink" with no Documentation Sources row and no verification.
+      - class: "cross-reference-sufficiency + repo-boundary-containment + gap-analysis (host-map rows)"
+        ground: >-
+          Dependencies row 4 / Key Design Decision 3 named
+          .opencode/tools/local-issues-host-maps.conf as needing an update —
+          that file is a hostname mapping with no store-path content, it is
+          deck-checkout content (read-only boundary), and the named update
+          had no R/SC coverage.
+    remediation: >-
+      Remap claim re-scoped to the repo-local verified fact (no remap
+      surface in the repo's committed configuration — bounded read, with a
+      Documentation Sources row); the symlink premise recorded as
+      unverified-in-docs with the empirical SC-2/SC-3/SC-4/SC-5 instruments
+      carrying the proof and the fallback edge case preserved; host-map
+      dependency and decision removed, the store's re-discovery excluded as
+      issues-card workspace maintenance in Not Included; Documentation
+      Sources gained the two rows.
