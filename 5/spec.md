@@ -84,6 +84,7 @@ Observed state (2026-12-29, re-evaluation): provisioning still never run (`.godo
 | Reference | Relationship | Status |
 |---|---|---|
 | `dev/addons/glulxe_gd` submodule (inform7-godot) mounted, full tree, at pointer `890b319` | story-source provenance (sample content now parent-side), plugin classes for the wiring | satisfied (verified 2026-12-29; parent-side pointer-bump commit for `890b319` still pending — recorded in the re-evaluation report) |
+| inform7-godot-dev#13 (plugin-path/mount defect → converted to governing spec 2026-12-29) | blocker-resolver: its SC-3/4/5 unblock this spec's SC-3/4/6; it lands first (owns the mount convention + docs), this branch then rebases and resumes the boot-chain criteria; pointer SHA `890b319` and its tag carry over | pending — spec awaiting developer approval |
 | docker (`/usr/bin/docker`) | story-build fallback (no `inform7` CLI on this machine) | satisfied (verified 2026-12-28) |
 | inform7-godot-dev#10 (adopted-sample route) | supersedes this spec's original R-4 story-source provision (the removed submodule cloak sample); delivers the corrected documented build command and landing record | satisfied — landed 2026-12-29 (commit `dd1fd0a`, PR #12) |
 | inform7-godot-dev#8 (`.gitignore` entries) | lands before R-1's provisioning so the provisioned engine tree is ignored from first provisioning | satisfied — landed 2026-12-29 (commit `00bafcd`) |
