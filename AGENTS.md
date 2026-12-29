@@ -59,7 +59,9 @@ scripts/run_tests.sh           # turn-diff harness entry — deliberate quit(2) 
 
 - `dev/` — parent-owned Godot project: `project.godot`, `scenes/`, `scripts/`, `builds/` (gitignored).
 - `dev/addons/glulxe_gd/` — **the plugin submodule**: all plugin work is committed in that repo,
-  then the parent commits the pointer bump — never edit plugin content from the parent side.
+  then the parent commits the pointer bump — never edit plugin content from the parent side. The
+  submodule's repo root **is** the plugin directory (post-#6 root layout), so `res://addons/glulxe_gd/...`
+  resolves directly through the mount — no remount or path bridge.
 - Story builds land in `dev/builds/` (gitignored). `.godotengine/`, `.tools/`, `.godot-home/`, and
   `dev/addons/godot_mcp/` are provisioned/pinned artifacts, never committed.
 - The submodule's recorded URL is a **local path** (`/home/muksihs/git/inform7-godot` — a
