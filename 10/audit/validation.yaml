@@ -53,3 +53,16 @@ spec:
     dispatch: "fresh-context reviewer round 6, 2026-12-29 (ses_d3fc313edffehX7sbt0I4nRf50); full-artifact read"
     findings: []
     notes: "remediation confirmed; cross-references verified against #1, #5, #7 artifacts; repo-boundary containment, negative-space, omission question all clean"
+implement:
+  2026-12-29:
+    trigger: "'#10 approved for pr' — pipeline from earliest missing stage"
+    plan: "committed at issues-data@3ce800c; plan validation dispatch PASS 2026-12-29 (ses_d3dc556e9ffeN6l6spjWu4ZIBz) before implementation"
+    branch: "feature/10-adopt-known-good-sample (base 3908b07, trunk verified live); submodule pointer capture 76dde78 with tag inform7-godot-dev/10-glulxe_gd pushed and verified"
+    items: "I-1..I-5 executed RED/GREEN per item; commits 122b02b (adoption+route), c3a259e (landing record), 8a56a1a (docs)"
+    instruments: "SC-1 build exit 0 (twice — working tree + pristine temp checkout); SC-2 move-script transcript 5/5, 30 turns, win banner, zero interpreter errors (twice); SC-3/4/5 fact checks and sweeps executed in-session; upstream byte-identity cmp executed against live fetch"
+    discovered_out_of_scope: "scripts/build_reference.sh broken against current upstream Makefiles (verified failure 2026-12-29); provisioned reference interpreter manually to the script's documented install target; defect reported, remediation routes outside #10 per spec Not-Included"
+  verify:
+    2026-12-29:
+      verdict: PASS
+      dispatch: "fresh-context reviewer (ses_d3dbdb9d0ffeRTOHt0vtGFkjb5)"
+      findings: []
