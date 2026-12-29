@@ -13,7 +13,7 @@ skip a verification.
 | 2a | Clone-mode import (later machines) | `git submodule update --init dev/addons/glulxe_gd` | submodule files exist: `dev/addons/glulxe_gd/addons/glulxe_gd/glk/GlkShim.gd` |
 | 2b | **Deck checkout** (non-tracked sub-repo, recommended) | `git clone https://github.com/michael-conrad/.opencode.git .opencode` | `git -C .opencode status -sb` clean on `main`; `skills/godot/SKILL.md` present; parent ignores it (`git status --porcelain \| grep -c opencode` = 0). Deck updates: `git -C .opencode pull` |
 | 3 | **Provision engine tooling** | `scripts/provision-godot.sh` | prints `godot: provisioned`, `gdmcp: provisioned`, `godot_mcp: provisioned`; `.godotengine/Godot_v4.8-stable_linux.x86_64 --version` → `4.8.stable…` |
-| 4 | **Story build** (offline compiler) | `scripts/build_story.sh ../inform7-godot/test/games/cloak_of_darkness/cloak.ni cloak` | `dev/builds/cloak.ulx` exists and is ~1 MB of Glulx bytecode |
+| 4 | **Story build** (offline compiler) | `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` | `dev/builds/cloak.ulx` exists and is ~1 MB of Glulx bytecode |
 | 5 | **Headless harness** (M1+) | `scripts/run_tests.sh` | turn-diff oracle runs; M0 = deliberate `quit(2)` stub |
 | 6 | **Editor/MCP session** (authoring mandate) | `./launch.sh --editor-only` | `MCP service reachable at http://127.0.0.1:9080`; gdmcp CLI can route editor work |
 
