@@ -1,0 +1,16 @@
+spec:
+  revision_2026-12-29:
+    trigger: "developer review directive — era-frozen toolchain route rejected; hand-modernization rejected as synthetic data; adopted known-good sample directive"
+    scoping_verdict: whole-artifact
+    consumers_enumerated: "Approach Chosen; Key Design Decisions; R-1..R-4; SC-1..SC-4 (SC-3 superseded by pointer/adoption check); Not Included; Dependencies — all re-derived in the rewrite"
+    fat_self_conflict: "net slim — vintage-provisioning route, era chronology, hand-modernization alternative, byte-verbatim requirements all deleted; no self-conflicts remain"
+    cross_concern_stacking: "sibling merge (inform7-godot#1) precedes the parent route commit; pointer bump rides the route commit (R-3); SC-1/SC-2 execute at/after the pointer bump; SC-3/SC-4 read the resulting state"
+  round_1:
+    verdict: FAIL
+    dispatch: "fresh-context reviewer, 2026-12-29 (ses_d3fcaf6cfffe5VrfScLVVJ12Sw)"
+    findings:
+      - class: "5 — incapable/mismatched instrument (with gap-analysis grounding)"
+        ground: "R-1/R-4's negative doc requirements ('cloak_of_darkness path no longer appears'; no verbatim-2007 claim on parent-owned surfaces) were scoped broader than SC-4's two-file read-back instrument, leaving violations outside the named files undetectable"
+  round_2:
+    remediation: "instrument widened to a repo-wide text sweep over all parent-owned text surfaces (docs, README, harness scripts' guidance text, dev/ bootstrap sources), asserting zero verbatim-2007 claims and zero superseded cloak path occurrences; R-1's inline negative replaced by the R-4 reference — requirement scope unchanged, instrument now matches it"
+    verdict: PENDING_DISPATCH
