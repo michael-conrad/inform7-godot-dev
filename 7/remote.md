@@ -22,7 +22,7 @@ Observed failure: the three grep hits.
 - Sibling-path references inside the submodule repo itself — submodule content is out of the parent's store; this correction touches parent-owned surfaces only.
 - The `--recursive` defect (#6) — separate spec; it touches different lines of the same two docs.
 - The gitignore defect (#8) — separate spec touching `.gitignore` only.
-- Build pipeline changes — the pipeline works as-is; only the stale path references change.
+- ~~Build pipeline changes — the pipeline works as-is; only the stale path references change.~~ **Amended 2026-12-28, developer directive:** the docker fallback's `inform7` exec was refuted by executed evidence (exit 127; the image ships `ni`/`cBlorb` under `/usr/local/share/inform7/Compilers`, no `inform7` on PATH). The developer directed fixing it: `scripts/build_story.sh` is now in scope.
 
 ## Requirements
 
@@ -31,6 +31,11 @@ Observed failure: the three grep hits.
 - R-3: The corrected documented command SHALL build: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path.
 - R-4 (preservation): The `dev/scripts/dev_player.gd` change SHALL be confined to the hint line — no other source in the file SHALL change; runtime behavior is preserved because the edit is a text literal only.
 - R-5: The `dev_player.gd` edit SHALL land through the route the authoring mandate's fact-gate selects at edit time — the gdmcp route if the project is provisioned, the pre-provision bootstrap exception otherwise — and the edit's provenance record SHALL name the deciding fact.
+- R-6 (amended 2026-12-28, developer directive): `scripts/build_story.sh`'s docker fallback SHALL invoke the compiler the `alanbchristie/inform-compiler` image actually provides, so R-3's documented command succeeds on a machine with docker and no local inform7 CLI.
+
+### SC-3 disposition (2026-12-28)
+
+R-6 **delivered and verified**: the docker fallback now stages the image's `/story.inform` layout and drives its ni→inform6→cBlorb pipeline; executed evidence — the compiler ran to the translation stage (5 problems) instead of the prior exit 127. SC-3 as written is thereafter **BLOCKED with root cause outside this spec's surface**: the submodule's `cloak.ni` is 2007-era verbatim source whose phrasing contract was removed from every obtainable Inform library (SR `3/120430` probed in alanbchristie/katre/jkmatila images, evidence 2026-12-28); no compatibility mode exists. SC-3's remedy is routed to the owning spec **inform7-godot-dev#10** (`scripts/build_story.sh`-interface toolchain fix; SC-1 there is this spec's SC-3 equivalent). Per the implement card, BLOCKED is recorded with root cause; the criterion is not weakened.
 
 ## Cost Frame
 
