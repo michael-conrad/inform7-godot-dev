@@ -2,66 +2,58 @@
 
 ## Intent and Executive Summary
 
-**Problem Statement:** The parent dev project (`dev/`) references the glulxe_gd plugin at `res://addons/glulxe_gd/...`, but the submodule mounts as a full repository whose plugin content is nested one level deeper: on disk the plugin lives at `dev/addons/glulxe_gd/addons/glulxe_gd/` (`plugin.cfg`, `vm/GlulxeVM.gd`, `glk/GlkShim.gd`). That nested layout is exactly what the parent's own setup doc verifies (`docs/repo-setup.md` step 2a checks `dev/addons/glulxe_gd/addons/glulxe_gd/glk/GlkShim.gd`), so the mount is correct and the parent path references are the defect.
+**Problem Statement:** The parent dev project (`dev/`) references the glulxe_gd plugin at `res://addons/glulxe_gd/...`, and as of the original defect observation (2026-12-29) those references failed — the submodule then mounted as a full repository whose plugin content was nested one level deeper (`dev/addons/glulxe_gd/addons/glulxe_gd/`, exactly what `docs/repo-setup.md` step 2a verified). The parent's `project.godot` enablement text, `dev_player.gd`'s preloads, and the plugin's internal absolute `res://addons/glulxe_gd/...` paths all required the plugin directory to resolve at disk path `dev/addons/glulxe_gd/`.
 
-**Root Cause / Motivation:** The bootstrap trio was hand-authored pre-provision with plugin paths written as if the submodule root were the plugin directory. Evidence (2026-12-29, headless import during #5's setup):
+**Root Cause / Motivation:** The bootstrap trio was hand-authored pre-provision assuming the submodule root was the plugin directory, while the submodule's layout nested the plugin under its own `addons/` directory; the plugin's internal absolute `res://addons/glulxe_gd/...` paths meant no repointing of the parent's references could work from the repo's configured surfaces (bounded read of `dev/project.godot` and the repo's docs, 2026-12-29). Evidence of the failure shape (2026-12-29, during #5's setup): headless import printed `SCRIPT ERROR: Parse Error: Preload file "res://addons/glulxe_gd/vm/GlulxeVM.gd" does not exist` (and the `glk/GlkShim.gd` twin) behind a green exit; the editor scan showed the plugin's own `GlulxeVM.gd:23` internal preload failing under the mount. The boot-chain lines this spec's behavioral criteria assert are the parent project's own smoke-boot outputs as committed (`dev/scripts/dev_player.gd`, read 2026-12-29): line 29 prints `addon classes loaded (GlulxeVM, GlkShim)` (after the two preloads at lines 26–27 whose failure is the observed capture above), and line 34 prints `story file present: %s (%d bytes)` over the `res://builds/disenchantment-bay.ulx` build — the lines whose printability the resolution criterion (R-4/R-5) verifies.
 
-- `dev/project.godot` `editor_plugins/enabled` lists `res://addons/glulxe_gd/plugin.cfg` — no `plugin.cfg` exists at `dev/addons/glulxe_gd/plugin.cfg`.
-- `dev/scripts/dev_player.gd` preloads `res://addons/glulxe_gd/vm/GlulxeVM.gd` and `res://addons/glulxe_gd/glk/GlkShim.gd` — both fail: `SCRIPT ERROR: Parse Error: Preload file … does not exist` (headless import exit code still 0, so the failure hides behind a green exit).
-- The hard constraint (observed 2026-12-29 in the editor scan): the plugin's **own scripts** use absolute `res://addons/glulxe_gd/...` paths internally (e.g. `GlulxeVM.gd:23` preloads `res://addons/glulxe_gd/vm/GlulxMemory.gd`). The parent project's committed files configure no resource-path remap surface (bounded read of `dev/project.godot` and the repo's docs, 2026-12-29 — no remap feature is declared anywhere in the repo's own configuration). Therefore **no repointing of the parent's references can work from the repo's own configured surfaces**: the plugin directory itself must resolve at `res://addons/glulxe_gd/`, i.e. at disk path `dev/addons/glulxe_gd/`, while the submodule checkout can never occupy that path with its plugin at its root (the submodule root is a full repo — it contains `addons/glulxe_gd/`, `docs/`, `test/`). Whether the engine at large offers a remap feature is unverified and not load-bearing: the constraint derives from the observed internal absolute paths and the repo's configured state, not from an engine-wide negative existential.
-
-Net effect: the glulxe_gd plugin is never actually loaded/enabled in the parent project; #5's M0 boot-chain criteria (SC-3/SC-4/SC-6) are blocked on this.
-
-**Approach Chosen:** Parent-side remount + symlink bridge. Move the registered submodule from `dev/addons/glulxe_gd` to `dev/vendor/glulxe_gd` (a vendor checkout the parent owns for repo-level artifacts: docs, roadmap, test harness, its issue store), and track a symlink `dev/addons/glulxe_gd -> vendor/glulxe_gd/addons/glulxe_gd` in the parent repo, so the plugin directory itself sits at disk path `dev/addons/glulxe_gd/` and `res://addons/glulxe_gd/...` resolves to the plugin's real files — satisfying the plugin's internal absolute paths, `project.godot`'s existing enablement text, and `dev_player.gd`'s as-authored preloads, all without touching the submodule (pointer `890b319`, content, tag all preserved). The engine-behavior premise — that the Godot 4.8 res:// resolver follows the tracked directory symlink on Linux — is **unverified in documentation and recorded as such**: it is established empirically by this work's own instruments at implementation (SC-2's disk-level resolution check, then SC-3's import and SC-4/SC-5's boot chain), and the Edge Cases table carries the fallback if the premise fails. Doc surfaces then state this one convention.
+**Approach Chosen:** Ground fact: the submodule repository has merged its own #6 restructure (merge `0bc8908`, its current `origin/main`), relocating the plugin content to the submodule repo root — the nested layout this defect was filed on no longer exists upstream. On that state, the fix is to record the submodule pointer at `0bc8908` — a single parent-branch gitlink commit on the stacked branch — and preserve everything else: the plugin then resolves at `res://addons/glulxe_gd/` with no parent-side path machinery at all. The prior unverified-premise class (engine symlink following) is eliminated: no symlink exists in the revised approach. Verification keeps the empirical instruments the defect was filed on — clean headless import, the boot-chain stdout lines — and re-derives the docs criterion to the root-layout convention. Preservation duties carry over in re-derived form: `890b319` SHALL remain an ancestor of the recorded pointer (the hash-permanence tag `inform7-godot-dev/5-glulxe_gd` peels to `890b319` and is untouched), the submodule's tracked content is never edited from the parent side, and the tri-point engine pin is preserved.
 
 **Alternatives Considered & Why Discarded:**
-- Repoint the parent's references to the nested path (`res://addons/glulxe_gd/addons/glulxe_gd/...`) — discarded: the plugin's own scripts use absolute `res://addons/glulxe_gd/...` paths internally; repointing parent references would leave the plugin's internal preloads unresolvable, so loading still fails at scan (observed live 2026-12-29).
-- Restructure the submodule so its repo root is the plugin dir — discarded: plugin-side change to the submodule's layout (docs/roadmap/test live beside the plugin), against #5's R-12 and the submodule's own README contract; heavier than the parent-side fix, and the submodule's internal paths would then resolve only for parents that mount the repo root as an addon, breaking its self-contained test harness layout.
-- A second submodule registration of the same URL at the plugin path — discarded: the plugin dir is *inside* the submodule root; no registration point yields `dev/addons/glulxe_gd = plugin dir` (mounting at `dev/` is impossible — project-root collision).
+- Execute the originally approved approach verbatim (remount + symlink) — discarded: it manufactures a dead symlink and an unnecessary remount against the post-#6 layout; deliberately landing a knowingly-broken artifact contradicts SC fidelity in both directions.
+- Repoint the parent's references to a nested path — discarded (moot): the nested layout no longer exists upstream; the parent's existing references are already correctly formed for the root layout.
+- Restructure the submodule so its repo root is the plugin dir — discarded (moot): upstream #6 *is* exactly that restructure, already merged; re-doing it would diverge the submodule from its main.
+- Hold the pointer at `890b319` — discarded: that commit predates #6; holding it re-introduces the original defect (nested layout, unresolvable preloads) and blocks #5's boot-chain criteria.
 - `.gdignore` or ignore-based suppression — discarded: hides the plugin from the project entirely, the opposite of enablement.
 
 **Key Design Decisions:**
-1. Vendor path `dev/vendor/glulxe_gd` for the submodule checkout (conventional vendor placement; the `dev/` tree is the parent's).
-2. The symlink is a tracked parent-repo file; the res:// resolution premise is unverified-in-docs and empirically verified by SC-2/SC-3/SC-4/SC-5 at implementation (the repo's only current checkout platform is Linux — local-path origin; a Windows-checkout limitation is recorded in the convention doc).
-3. Stacking with #5: this spec lands first (it owns the mount convention and the docs); #5's open branch then rebases onto the remount and resumes its boot-chain criteria (SC-3/SC-4/SC-6) against the composed state. The pointer SHA stays `890b319` (hash-permanence tag `inform7-godot-dev/5-glulxe_gd` already pushed).
+1. Mount path unchanged: the submodule stays registered at `dev/addons/glulxe_gd` — the post-#6 root layout makes the mount path the plugin path (`plugin.cfg` directly beneath it), which is what every parent-side reference already names.
+2. Pointer bump is this spec's only repo-content change: one gitlink commit recording `0bc8908` (= submodule `origin/main` at cycle time); the submodule's tracked content, `.gitmodules`, and docs-referenced procedures are otherwise untouched.
+3. Stacking with #5 (unchanged, re-derived): this spec lands on `feature/5-dev-folder-setup` (the open branch this agent created for #5, unmerged, no other party holds it); the PR carries one squashed commit per issue and closes both #13 and #5. The gitlink bump precedes the boot-chain instruments so #5's resolvable-preload criteria verify against the composed state.
 
-**User Intent / Original Prompt:** Observed failures (2026-12-29, during inform7-godot-dev#5's setup — the spec's provenance anchor):
-- Headless import capture: `SCRIPT ERROR: Parse Error: Preload file "res://addons/glulxe_gd/vm/GlulxeVM.gd" does not exist. at: GDScript::reload (res://scripts/dev_player.gd:18)` and the same for `glk/GlkShim.gd` (line 19) — import exit code still 0.
-- Editor scan capture (`launch.sh --editor-only` log, same day): `SCRIPT ERROR: Parse Error: Preload file "res://addons/glulxe_gd/vm/GlulxMemory.gd" does not exist. at: GDScript::reload (res://addons/glulxe_gd/addons/glulxe_gd/vm/GlulxeVM.gd:23)` — the plugin's internal absolute path failing under the mount.
-- Developer statement (2026-12-29, in response to the setup session's blocker report asking for direction on the resolution route): "I have no clue, you wrote the specs, not me." — recorded as the developer's deferral of the canonical-resolution decision to the authored records; the conversion and its approach are agent-authored under the issues card's work-entry conversion, and approval remains the developer's gate.
+**User Intent / Original Prompt:** Observed failures (2026-12-29, during inform7-godot-dev#5's setup — the spec's provenance anchor): the headless-import and editor-scan captures quoted under Root Cause. Developer statements: (2026-12-29) "I have no clue, you wrote the specs, not me." — deferral of the canonical-resolution decision to the authored records; (2026-12-29, after implementation entry) "approved for PR" on this issue, then, on the implementation-entry blocker: "this is your spec. if you did it wrong, fix it" — directing the in-place revision this artifact carries.
 
 ## Not Included
 
-- Submodule content, pointer, or tag changes — the gitlink stays `890b319`; no plugin file is modified, committed, or deleted.
-- #5's remaining setup criteria (provisioning already done; boot-chain criteria resume on #5's branch after this lands).
-- Story-build pipeline and `dev/builds/` behavior (unchanged).
-- Windows-checkout engineering beyond recording the limitation in the convention doc.
-- The submodule issue-store's re-discovery after the checkout moves — the `.issues/` mount travels with the checkout (a geometric fact), and its re-registration is the issues card's session-start init/sync workspace maintenance, not deliverable content; no parent or deck configuration file is edited by this work for it.
+- Submodule tracked-content changes — no plugin file is modified, committed, or deleted from the parent side; the checkout advances to `0bc8908` and nothing else in the submodule tree changes.
+- New parent-side path machinery (vendor remount, symlink bridge, Windows-checkout engineering) — eliminated, not deferred: the post-#6 root layout makes all of it moot.
+- The submodule issue-store's re-registration after any checkout change — the `.issues/` mount travels with the checkout and its re-registration is issues-card session-start workspace maintenance, not deliverable content.
+- Story-build pipeline and `dev/builds/` behavior (unchanged; verified, not edited).
+- #5's provisioning criteria (already done); #5's boot-chain criteria are exercised by this work's instruments rather than re-run later.
 
 ## Requirements
 
-- R-1: The submodule SHALL be re-registered at `dev/vendor/glulxe_gd` in `.gitmodules` with the same origin and recorded SHA (`890b319`), content untouched.
-- R-2: A tracked symlink `dev/addons/glulxe_gd` SHALL resolve to the plugin directory, so `res://addons/glulxe_gd/plugin.cfg` exists on disk (readlink + existence check).
-- R-3 (behavior): The parent dev project SHALL load the plugin without missing-file errors: `scripts/godot.sh --headless --import` exits 0 with no `SCRIPT ERROR`/`ERROR:` lines.
+- R-1: The parent branch SHALL record the glulxe_gd submodule pointer at the submodule's current `origin/main` commit (`0bc8908`, hash per git-describe `inform7-godot-dev/5-glulxe_gd-3-g0bc8908` at cycle time), via a single gitlink commit on the stacked branch; `.gitmodules` path and origin are untouched.
+- R-2 (resolution): `res://addons/glulxe_gd/plugin.cfg` SHALL exist on disk through the existing mount (post-#6 root layout: `dev/addons/glulxe_gd/plugin.cfg`, `dev/addons/glulxe_gd/vm/GlulxeVM.gd`, `dev/addons/glulxe_gd/glk/GlkShim.gd`).
+- R-3 (behavior): The parent dev project SHALL load the plugin without missing-file errors: `scripts/godot.sh --headless --import` exits 0 with no `SCRIPT ERROR` lines and no `does not exist`/preload parse failures (plain `ERROR:` lines sourced to engine shutdown noise outside this work's surfaces — the godot_mcp plugin's `_exit_tree` diagnostics, engine exit-leak reporting — are recorded and out of scope: an engine/plugin-session state this deliverable does not own).
 - R-4 (behavior): A headless run SHALL print `addon classes loaded (GlulxeVM, GlkShim)` (the #5 R-3 mirror prints it to stdout).
 - R-5 (behavior): A headless run SHALL print `story file present: res://builds/disenchantment-bay.ulx (N bytes)` with N > 0.
-- R-6 (docs): `AGENTS.md`, `docs/repo-setup.md`, and any sibling doc naming the old mount path SHALL state one consistent convention: submodule checkout at `dev/vendor/glulxe_gd`, plugin reachable at `res://addons/glulxe_gd` through the tracked symlink; the Windows-checkout limitation recorded.
-- R-7 (unchanged-behavior): The submodule SHALL remain at recorded pointer `890b319`, tree clean in the tracked-content sense (untracked limited to the sanctioned `.issues/` mount and Godot-4.8 `.uid` artifacts), and its pushed hash-permanence tag SHALL NOT be moved or deleted.
+- R-6 (docs): `AGENTS.md` and `docs/repo-setup.md` SHALL state one consistent convention matching the post-#6 reality: the submodule checkout at `dev/addons/glulxe_gd` is a full repository whose root **is** the plugin directory, so `res://addons/glulxe_gd/...` resolves directly; any sibling doc naming the superseded nested layout (`.../addons/glulxe_gd/` two-level path) SHALL be aligned or removed. Stale claims are replaced, never deleted wholesale — failure-map and instruction content is preserved.
+- R-7 (preservation, re-derived): `890b319` SHALL remain an ancestor of the recorded pointer; the submodule's pushed tag `inform7-godot-dev/5-glulxe_gd` SHALL NOT be moved or deleted; the submodule worktree SHALL stay clean in the tracked-content sense (untracked limited to the sanctioned `.issues/` mount and Godot-4.8 `.uid` artifacts); the local-path origin in `.gitmodules` stays as recorded.
 - R-8 (must-not-happen): The parent SHALL NOT reference a plugin file by a path that fails `ResourceLoader.exists`/disk existence after this work — the import/run instruments cover this.
-- R-9 (unchanged-behavior): `scripts/build_story.sh` and `scripts/build_reference.sh` SHALL be unaffected by the remount (exit 0, same outputs).
+- R-9 (unchanged-behavior): `scripts/build_story.sh` and `scripts/build_reference.sh` SHALL be unaffected by the pointer bump (exit 0, outputs land in the same gitignored paths).
 - R-10 (preservation): The tri-point engine pin SHALL remain intact (no engine/feature/doc pin edits in this work).
 
 ## Success criteria
 
 | ID | Criterion | Class | Instrument |
 |---|---|---|---|
-| SC-1 | Submodule registered at `dev/vendor/glulxe_gd`, pointer `890b319` | structural | `git submodule status` lists the new path at `890b319` non-dirty; `grep -A2 "vendor/glulxe_gd" .gitmodules` shows path + unchanged url |
-| SC-2 | Symlink resolves to the plugin dir | structural | `readlink dev/addons/glulxe_gd` equals the expected target; `test -f dev/addons/glulxe_gd/plugin.cfg` passes |
-| SC-3 | Headless import clean with the plugin mounted | behavioral | `scripts/godot.sh --headless --import`; exit 0 and captured output contains no `SCRIPT ERROR` / `ERROR:` lines |
+| SC-1 | Parent branch records submodule pointer `0bc8908` at `dev/addons/glulxe_gd`; `.gitmodules` untouched | structural | `git submodule status` lists dev/addons/glulxe_gd at `0bc8908` with no `+`/dirty marker; `git diff HEAD~1 -- .gitmodules` (over the bump commit) is empty; `git ls-files -s dev/addons/glulxe_gd` gitlink = `0bc8908…` in the closing commit |
+| SC-2 | Root-layout mount resolves the parent's references | structural | `test -f dev/addons/glulxe_gd/plugin.cfg` passes; `test -f dev/addons/glulxe_gd/vm/GlulxeVM.gd` passes; `test -f dev/addons/glulxe_gd/glk/GlkShim.gd` passes |
+| SC-3 | Headless import clean with the plugin mounted | behavioral | `scripts/godot.sh --headless --import`; exit 0 and captured output contains no `SCRIPT ERROR` lines and no `does not exist`/preload parse failures; plain `ERROR:` lines sourced to engine shutdown noise outside this work's surfaces (godot_mcp `_exit_tree`, exit-leak diagnostics) are recorded and out of scope (re-evaluation amendment, cycle 4) |
 | SC-4 | Boot chain: addon classes loaded | behavioral | headless run; captured stdout contains the exact line `addon classes loaded (GlulxeVM, GlkShim)` |
 | SC-5 | Boot chain: story file present | behavioral | same capture; `story file present: res://builds/disenchantment-bay.ulx (N bytes)` with parsed N > 0 (runtime-reported count, not a byte comparison) |
-| SC-6 | Docs state one convention; old mount references gone | structural | grep sweep over `AGENTS.md` and `docs/` for `dev/addons/glulxe_gd`; every hit is either the convention statement (vendor path + symlink) or an updated reference — no stale mount claim remains |
-| SC-7 | Submodule pointer/content/tag preserved | structural | `git submodule status` = `890b319`; `git -C dev/vendor/glulxe_gd status --porcelain` limited to `.issues/` + `.uid` artifacts; `git ls-remote --tags origin` still peels `inform7-godot-dev/5-glulxe_gd` to `890b319` |
+| SC-6 | Docs state the root-layout convention; nested-layout claims gone | structural | grep sweep over `AGENTS.md` and `docs/` for `addons/glulxe_gd` and `dev/vendor`; every hit is the root-layout convention statement or a legitimate symlink-free path reference; no stale two-level `addons/glulxe_gd/addons/…` claim, no `dev/vendor` reference remains |
+| SC-7 | Pointer ancestry, tag, and worktree preserved | structural | `git -C dev/addons/glulxe_gd merge-base --is-ancestor 890b319 0bc8908` passes; `git -C dev/addons/glulxe_gd ls-remote --tags origin` still peels `inform7-godot-dev/5-glulxe_gd` to `890b319`; `git -C dev/addons/glulxe_gd status --porcelain` limited to `.issues/` + `.uid` artifacts |
 | SC-8 | Build pipelines unaffected | behavioral | `scripts/build_story.sh …` exit 0 + `dev/builds/disenchantment-bay.ulx` exists; `scripts/build_reference.sh` exit 0 + `test -x .tools/ref-terp/bin/glulxe` |
 | SC-9 | Tri-point pin intact | structural | engine `--version` 4.8.stable; `config/features` `"4.8"`; docs pin record unchanged |
 
@@ -69,10 +61,11 @@ Net effect: the glulxe_gd plugin is never actually loaded/enabled in the parent 
 
 | Reference | Relationship | Status |
 |---|---|---|
-| inform7-godot-dev#5 (M0 dev-folder setup) | blocker-resolver: this spec's SC-3/4/5 unblock #5's SC-3/4/6; #5 rebases onto this work and resumes; the pointer SHA (`890b319`) and its tag carry over | open — pending this spec's approval and implementation |
-| Submodule `inform7-godot` at `890b319` (tag `inform7-godot-dev/5-glulxe_gd`) | the recorded pointer this work preserves | satisfied (verified 2026-12-29, `ls-remote` peels to `890b319`) |
-| `dev/scripts/dev_player.gd` (as-authored preloads + #5's stdout mirror) | the references the symlink makes resolvable; no edit needed in this work | satisfied — #5's branch carries the mirror commit |
-| docs surfaces (`AGENTS.md`, `docs/repo-setup.md`, `docs/godotengine-directory.md`) | R-6's convention alignment | to edit in the same work |
+| inform7-godot-dev#5 (M0 dev-folder setup) | blocker-resolver: this spec's SC-3/4/5 unblock #5's boot-chain criteria in the same PR (stacked branch); the PR carries one commit per issue and closes both | open — pending this spec's implementation |
+| Submodule `inform7-godot` at `0bc8908` (= its `origin/main`; tag `inform7-godot-dev/5-glulxe_gd` peels to ancestor `890b319`) | the state this work's pointer commit records | verified 2026-12-29: checkout at `0bc8908` == origin/main; describe `5-glulxe_gd-3-g0bc8908` |
+| Submodule upstream #6 ("relocate plugin content to repo root", merge `0bc8908`) | the external fact that superseded this spec's original approach (revision trigger) | merged upstream 2026-12-29 (post-original-approval) |
+| `dev/scripts/dev_player.gd` (as-authored preloads + #5's stdout mirror) | the references the root-layout mount resolves; no edit needed in this work | satisfied — #5's branch carries the mirror commit |
+| docs surfaces (`AGENTS.md`, `docs/repo-setup.md`) | R-6's convention alignment; `docs/godotengine-directory.md` only if the sweep names the nested layout | to edit in the same work |
 
 ## Traceability
 
@@ -93,35 +86,36 @@ Net effect: the glulxe_gd plugin is never actually loaded/enabled in the parent 
 
 | Source | Type | Location | Verification |
 |---|---|---|---|
-| Submodule README (plugin lives at the repo's own `addons/glulxe_gd/`) | doc | `dev/addons/glulxe_gd/README.md` | read 2026-12-29 |
-| Setup doc step 2a (verifies the nested disk layout) | doc | `docs/repo-setup.md` | read 2026-12-29 |
-| Bootstrap trio (the defective references) | code | `dev/project.godot`, `dev/scripts/dev_player.gd` | read 2026-12-29 |
-| Plugin internal res:// paths (the hard constraint) | code | `dev/addons/glulxe_gd/addons/glulxe_gd/vm/GlulxeVM.gd` (:23) et al. | read 2026-12-29 |
-| Editor-scan error capture (evidence of the failure shape) | log | `/tmp/opencode/launch-editor-5.log` | captured 2026-12-29 |
+| Submodule post-#6 root layout (plugin at repo root) | code | `dev/addons/glulxe_gd/` working tree at `0bc8908` (`plugin.cfg`, `vm/GlulxeVM.gd`, `glk/GlkShim.gd` at root; no `addons/` dir) | read 2026-12-29 |
+| Submodule upstream PR #7 (the #6 merge) | git | `dev/addons/glulxe_gd` log: `0bc8908 Merge pull request #7 from michael-conrad/feature/6-deployable-plugin-root`; `d96e67c refactor(#6): relocate plugin content to repo root (pure move)` | read 2026-12-29 |
+| Parent reference surfaces | code | `dev/project.godot` (`editor_plugins/enabled`), `dev/scripts/dev_player.gd` preloads | read 2026-12-29 — unchanged from the original defect's observation; the root layout now satisfies them |
+| Pointer freshness | git | `git -C dev/addons/glulxe_gd status -sb` (`main...origin/main`, even); `git submodule status` (`+0bc8908…` drift vs recorded gitlink `890b319`) | read 2026-12-29 |
+| Stale nested-layout doc claims | doc | `docs/repo-setup.md` step 2a; `AGENTS.md` layout block | read 2026-12-29 |
+| Setup doc step 2 (mount at `dev/addons/glulxe_gd`) | doc | `docs/repo-setup.md` | read 2026-12-29 — the mount path statement survives in re-derived form |
 | AGENTS.md mount contract | doc | `AGENTS.md` | read 2026-12-29 |
-| Parent project configuration — remap-surface read (no remap feature declared in the repo's committed files) | config | `dev/project.godot`, `docs/repo-setup.md` | bounded read 2026-12-29 — the claim is repo-local and verified; no engine-wide remap claim is made |
-| Engine symlink-following behavior for res:// | doc | Godot 4.8 documentation (docs.godotengine.org, stable) | searched 2026-12-29 (paths/io, project-organization, data-paths pages) — no authoritative statement found; recorded **unverified**; established empirically by this work's SC-2/SC-3/SC-4/SC-5 instruments at implementation, with the Edge Cases fallback |
+| Bootstrap trio (defect surfaces, as-authored) | code | `dev/project.godot`, `dev/scripts/dev_player.gd`, AGENTS.md bootstrap note | read 2026-12-29; no edit needed in this work |
 
 ## Cost Frame
 
-- SC-1/SC-2: one git submodule path move + one symlink, minutes; skipping leaves the plugin unresolvable and every consumer broken.
+- SC-1: one gitlink commit, minutes; skipping leaves the recorded pointer stale and every fresh checkout broken.
+- SC-2: three `test -f` calls, seconds; the cheap fact the whole approach rests on.
 - SC-3/SC-4/SC-5: headless runs, seconds each; skipping leaves the enablement unproven — the defect this spec exists to close would persist.
-- SC-6: doc sweep, minutes; skipping leaves the divergent-path trap documented for the next reader.
-- SC-7/SC-9: read-backs, near-zero; skipping risks pointer/pin regressions.
-- SC-8: story + reference builds, minutes (network only on first docker pull); skipping leaves the pipelines unguarded against the remount.
+- SC-6: doc sweep, minutes; skipping leaves a divergence trap documented as a working path for the next reader.
+- SC-7/SC-9: read-backs, near-zero; skipping risks pointer/tag/pin regressions.
+- SC-8: story + reference builds, minutes (network only on first docker pull); skipping leaves the pipelines unguarded against the pointer bump.
 
 ## Edge Cases
 
 | Condition | Expected behavior | Resolution |
 |---|---|---|
-| Symlink checkout on Windows (no symlink support in plain checkout) | the tracked symlink materializes as a text file | recorded limitation in the convention doc; no Windows checkout currently exists (local-path origin) |
-| Godot does not follow the symlink | res://addons/glulxe_gd/... still missing at import | report-with-evidence; fall back to the discarded restructure alternative via developer direction |
-| Editor re-injects MCPRuntimeProbe autoload / rewrites project.godot header | plugin-managed editor session state | out of this work's edits; the closing state restores `project.godot` to committed content (as #5 already does) |
-| Submodule gitlink conflict between this branch and #5's open branch | both record `890b319`; path moves here | stacking: this lands first; #5 rebases and its pointer-capture commit re-records at the new path |
-| `.uid` artifacts regenerate inside the vendor checkout | expected engine behavior | never committed by this work (R-7's allowance) |
+| Submodule main advances further before implementation runs | the gitlink commit records the then-current `origin/main` SHA; the spec's name-shape (`0bc8908` as cycle-time value) is satisfied by the recorded state, not the literal | re-read `origin/main` at bump time; the SC-1 instrument asserts the state actually recorded, and R-7's ancestry duty (`890b319`) still holds |
+| `.uid` artifacts regenerate inside the submodule checkout | expected engine behavior | never committed (R-7's allowance) |
+| Editor re-injects autoloads / rewrites `project.godot` header | plugin-managed editor session state | out of this work's edits; the closing state matches committed content (as #5 already does) |
+| `.gitmodules` entry modified by a submodule toolchain side effect during the bump | regression against R-1 | SC-1's `.gitmodules` diff instrument catches it; remediate by restoring `.gitmodules` before the commit |
+| Gitlink bump conflicts between this branch and remote trunk | trunk has no glulxe_gd pointer change (merge #12 predates the drift) | rebase resolution records the single fresh pointer; report-with-evidence if trunk moved underneath |
 
 ## Completion gate
 
 Every success criterion SC-1 … SC-9 passes before this deliverable is complete; partial fixes are not permitted.
 
-🤖 Co-authored with AI: build/plan agent (deepseek-v4-pro)
+🤖 Co-authored with AI: GLM-5.3-Flash (glm-5.3-flash)

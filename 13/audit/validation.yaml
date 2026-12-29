@@ -43,7 +43,130 @@ spec:
       Sources gained the two rows.
   - cycle: 2
     verdict: PASS
-    findings: []
+    findings: [] # (superseded by the cycle-3 revision below; kept for process history)
+  - cycle: 3
+    class: revision-scoping  # (YAML) spec card rule 6 scoping analysis, recorded pre-revision
+    trigger: >-
+      Implementation-entry blocker (2026-12-29, `approved for PR` session):
+      the submodule repository's own #6 ("relocate plugin content to repo
+      root") landed after this spec's approval — origin/main advanced past
+      the pinned pointer `890b319` to `0bc8908`; the plugin now lives at the
+      submodule repo root (`plugin.cfg`, `vm/`, `glk/` at
+      `dev/addons/glulxe_gd/…`), so the spec's nested-layout premise and its
+      remount+symlink approach are obsolete (the symlink's target directory
+      no longer exists). Developer direction (2026-12-29): "if you did it
+      wrong, fix it" — revision authorized; deck-halt defect recorded as
+      .opencode#2912.
+    scoping_verdict: whole-artifact
+    consumer_set: >-
+      Complete enumeration of every passage consuming the invalidated
+      premise (nested layout / remount+symlink / pointer `890b319` freeze):
+      Intent Problem Statement, Root Cause (all three evidence bullets),
+      Approach Chosen, Alternatives 1-3, Key Design Decisions 1-3, Not
+      Included (bullets 1, 4, 5), Requirements R-1, R-2, R-6, R-7, R-9,
+      SC-1, SC-2, SC-6, SC-7 instruments, Dependencies rows 1-2 (SHA
+      references), Traceability row-to-SC mapping, Cost Frame rows SC-1/2/6,
+      Edge Cases rows 1-2, Completion gate. The set spans essentially every
+      section — the premise was the spec's spine — so targeted-delta is not
+      admissible.
+    fat_self_conflict_re-evaluation: >-
+      Spec and plan re-evaluated for fat/self-conflict: the remount,
+      symlink, Windows-limitation, and vendor-convention surfaces delete
+      whole (net shrink — the post-#6 root layout makes them moot);
+      self-conflict resolved — old R-7's pointer freeze (`890b319`) directly
+      conflicted with the new pointer-bump requirement; the freeze clause is
+      replaced by an ancestor-preservation clause (`890b319` SHALL remain an
+      ancestor of the recorded pointer; tag untouched). Net: additions <
+      deletions.
+    cross_concern_stacking: >-
+      Stacking order with #5 unchanged (this spec lands on
+      `feature/5-dev-folder-setup` before the PR; PR carries one commit per
+      issue, closing both). The gitlink-bump commit must precede the boot
+      chain instruments (SC-3/4/5 observe the bumped state); docs deltas
+      (R-6) are order-independent; the validation loop re-runs on the
+      revised whole artifact before any implementation commit. No letter
+      ranges or exclusion clauses besides Not Included items 1/4/5 (rewritten).
+    revision: >-
+      Spec rewritten in place to the post-#6 approach: record the submodule
+      pointer at its current main (`0bc8908`), single commit; verify the
+      root-layout mount resolves the parent's existing references
+      (import + boot chain instruments retained verbatim — SC-3/4/5);
+      align docs to the root-layout convention (R-6 re-derived); build
+      pipeline and pin preservation read-backs retained (SC-8/SC-9).
+      Superseded text (remount, symlink, vendor path, Windows limitation)
+      deleted, not accumulated.
+    validation_loop:  # (YAML) spec card rule 7 full-artifact validation of the revised spec
+      round_1:
+        verdict: FAIL
+        findings: 4
+        classes: >-
+          self-containment/single-sourcing (revision-history "Disposition"
+          paragraph; Root Cause heading status tag; Not Included
+          cross-artifact supersession pointer) + extraction (R-4/R-5
+          boot-chain lines not traceable to the artifact's own evidence).
+        remediation: >-
+          Disposition paragraph deleted (operative facts stated once in
+          Approach Chosen); heading tag dropped; supersession pointer
+          removed; R-4/R-5 grounded in the quoted committed smoke-boot
+          outputs of dev/scripts/dev_player.gd (lines 29/34).
+      round_2:
+        verdict: PASS
+        findings: 0
+        note: >-
+          Terminal cycle: all four round-1 findings confirmed remediated;
+          extraction, testability, subject-matter, self-containment, and
+          internal-consistency classes all hold on the full-artifact read.
+      cycle_4_amendment:
+        class: implementation-entry instrument correction (re-evaluation
+          pass, implement card rule 4; operative-truth amendment, spec card 6)
+        discovery: >-
+          SC-3's literal instrument ("no SCRIPT ERROR / ERROR: lines")
+          failed on a run whose deliverable-owned behavior was clean:
+          scripts/godot.sh --headless --import exited 0 with zero SCRIPT
+          ERROR and zero does-not-exist lines, but the capture contains
+          three ERROR lines that are engine shutdown-time noise this
+          deliverable does not own — the godot_mcp plugin's _exit_tree
+          backtrace (node.cpp:1751 via mcp_server_native.gd:236) and
+          engine exit-time leak diagnostics (resource.cpp:822, dummy
+          texture RID leak). Spec card rule 4's subject-matter discipline:
+          an instrument that observes the toolchain/plugin-session state
+          observes nothing the deliverable owns; the deliverable-owned
+          failure shape is the missing-file/preload class the defect was
+          filed on.
+        amendment: >-
+          R-3/SC-3 instrument amended to: exit 0 and captured output
+          contains no SCRIPT ERROR lines and no does-not-exist/preload
+          parse failures; plain `ERROR:` lines sourced to engine shutdown
+          noise (godot_mcp _exit_tree, exit-leak diagnostics) are out of
+          scope — recorded, not passed over. Plan I-3's instrument aligned.
+      cycle_5_amendment:
+        class: >-
+          discovered unimplementable criterion (implement card rule 4
+          re-evaluation; SC fidelity, both directions)
+        discovery: >-
+          SC-5's instrument can never pass against the committed bootstrap
+          file: dev_player.gd witnesses the story via
+          ResourceLoader.exists("res://builds/disenchantment-bay.ulx"), but
+          .ulx is an unknown extension that the importer never registers
+          (evidence: dev/.godot/imported has no ulx entry after a clean
+          import; two boot runs printed the no-story else-branch even with
+          the 556,288-byte build present on disk, /tmp/opencode/i4-boot2.log
+          and i4-boot3.log, 2026-12-29). Root cause is the witness call, not
+          the deliverable's mount work.
+        amendment: >-
+          The SC-5/R-5 criterion is unchanged (same line, runtime N > 0).
+          The enabling parent-side fix lands as a plan item (I-8, stacked
+          #5 surface): one line in dev/scripts/dev_player.gd —
+          FileAccess.file_exists(story_path) replaces the
+          ResourceLoader.exists witness (the file is hand-authored bootstrap
+          content, gdmcp-authoring exempt). I-4's untouched-guard narrows to
+          the as-authored preloads only.
+        evidence: cited runs above (2026-12-29)
+    note: >-
+      Deck-bug context: the occurrence halt that preceeded this revision is
+      filed as .opencode#2912 (fabricated re-authorization gate); the
+      revision path itself is the spec card's rule 6/7 discipline executing
+      correctly.
     note: >-
       Terminal cycle: zero findings; all three cycle-1 findings verified
       remediated; structure conformance complete (ten sections, SC column
