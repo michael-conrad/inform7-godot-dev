@@ -15,16 +15,42 @@ elif command -v docker >/dev/null 2>&1; then
   # The alanbchristie/inform-compiler image's entrypoint expects a story
   # "project" dir at /story.inform with Source/story.ni, and emits
   # /story.inform/story.ulx. Stage the layout in a temp dir, run, copy out.
+  # A story whose source dir carries a Cover.png additionally stages that dir's
+  # cover as /story.materials — inform's "Release along with cover art." line
+  # requires it (the cBlorb pass reads <project>.materials/Cover.png).
   STAGE="$(mktemp -d "${TMPDIR:-/tmp}/inform-build.XXXXXX")" || exit 1
   mkdir -p "$STAGE/Source"
   cp "$ROOT/$SRC" "$STAGE/Source/story.ni"
-  if docker run --rm -v "$STAGE:/story.inform" alanbchristie/inform-compiler; then
+  # The compiler runs as root and writes root-owned outputs into the mounted
+  # stage; the stage is reclaimed below via an entrypoint-override chown using
+  # the same (local) image — a non-root `docker -u` run fails here because the
+  # image's entrypoint itself is not executable for a non-root user.
+  MAT_OPT="run --rm -v $STAGE:/story.inform"
+  if [ -f "$ROOT/$(dirname "$SRC")/Cover.png" ]; then
+    MATSTAGE="$(mktemp -d "${TMPDIR:-/tmp}/inform-mat.XXXXXX")" || exit 1
+    cp "$ROOT/$(dirname "$SRC")/Cover.png" "$MATSTAGE/Cover.png"
+    MAT_OPT="run --rm -v $STAGE:/story.inform -v $MATSTAGE:/story.materials"
+  fi
+  if docker $MAT_OPT alanbchristie/inform-compiler; then
     mv "$STAGE/story.ulx" "$OUT/$NAME.ulx"
-    rm -rf "$STAGE"
+    # Reclaim the stage: the compiler ran as root, so chown it back to the
+    # invoking user through the same image (entrypoint override), then clean.
+    RECLAIM_OPT="-v $STAGE:/w"
+    RECLAIM_DIRS="/w"
+    if [ -n "${MATSTAGE:-}" ]; then
+      RECLAIM_OPT="$RECLAIM_OPT -v $MATSTAGE:/m"
+      RECLAIM_DIRS="$RECLAIM_DIRS /m"
+    fi
+    docker run --rm --entrypoint bash $RECLAIM_OPT \
+      alanbchristie/inform-compiler -c "chown -R $(id -u):$(id -g) $RECLAIM_DIRS" \
+      >/dev/null 2>&1 || true
+    rm -rf "$STAGE" 2>/dev/null || true
+    if [ -n "${MATSTAGE:-}" ]; then rm -rf "$MATSTAGE" 2>/dev/null || true; fi
     exit 0
   fi
   CODE=$?
-  rm -rf "$STAGE"
+  rm -rf "$STAGE" 2>/dev/null || true
+  if [ -n "${MATSTAGE:-}" ]; then rm -rf "$MATSTAGE" 2>/dev/null || true; fi
   exit $CODE
 else
   echo "no inform7 CLI and no docker; install one (see docs)" >&2; exit 1

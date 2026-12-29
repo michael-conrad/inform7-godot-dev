@@ -10,7 +10,7 @@ vendored engine, and the tooling.
 ```sh
 git submodule update --init dev/addons/glulxe_gd       # mount the plugin (dev/addons/glulxe_gd)
 scripts/provision-godot.sh                    # vendored Godot 4.8-stable + gdmcp CLI + godot_mcp plugin
-scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak
+scripts/build_story.sh "dev/test/games/disenchantment-bay/Disenchantment Bay.i7" disenchantment-bay
 ./launch.sh --editor-only                     # editor + MCP service (loopback :9080)
 # or headless:
 scripts/run_tests.sh                          # turn-diff harness entry (M1+)

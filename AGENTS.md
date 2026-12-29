@@ -41,10 +41,10 @@ scripts/provision-godot.sh     # one-shot on a fresh checkout; idempotent (also 
   `docs/godotengine-directory.md`. Bump all three together; re-test the launcher and harness
   after any engine bump.
 
-## Harness & acceptance (state as of 2026-12-27)
+## Harness & acceptance (state as of 2026-12-29)
 
 ```sh
-scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak  # → dev/builds/cloak.ulx
+scripts/build_story.sh "dev/test/games/disenchantment-bay/Disenchantment Bay.i7" disenchantment-bay  # → dev/builds/disenchantment-bay.ulx
 scripts/build_reference.sh     # upstream glulxe+cheapglk → .tools/ref-terp/bin/glulxe (the acceptance oracle)
 scripts/run_tests.sh           # turn-diff harness entry — deliberate quit(2) stub until roadmap M1
 ```
