@@ -1,9 +1,10 @@
 title: 'Defect: stale ../inform7-godot story-path references (README, repo-setup,
   dev_player.gd)'
-status: open
-labels:
-- needs-approval
+status: closed
+labels: []
 body: ''
 created_at: '2026-12-28T19:39:03+00:00'
-updated_at: '2026-12-28T19:39:04+00:00'
+updated_at: '2026-12-29T05:02:49+00:00'
 remote_url: https://github.com/michael-conrad/inform7-godot-dev/issues/7
+closed_at: '2026-12-29T05:02:49+00:00'
+close_reason: completed
