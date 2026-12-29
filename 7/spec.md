@@ -24,7 +24,7 @@ Observed failure: the three grep hits.
 - Sibling-path references inside the submodule repo itself — submodule content is out of the parent's store; this correction touches parent-owned surfaces only.
 - The `--recursive` defect (#6) — separate spec; it touches different lines of the same two docs.
 - The gitignore defect (#8) — separate spec touching `.gitignore` only.
-- Build pipeline changes — the pipeline works as-is; only the stale path references change.
+- ~~Build pipeline changes — the pipeline works as-is; only the stale path references change.~~ **Amended 2026-12-28, developer directive:** the docker fallback's `inform7` exec was refuted by executed evidence (exit 127; the image ships `ni`/`cBlorb` under `/usr/local/share/inform7/Compilers`, no `inform7` on PATH). The developer directed fixing it: `scripts/build_story.sh` is now in scope.
 
 ## Requirements
 
@@ -33,6 +33,7 @@ Observed failure: the three grep hits.
 - R-3: The corrected documented command SHALL build: `scripts/build_story.sh dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni cloak` exits 0 and produces `dev/builds/cloak.ulx` at the expected path.
 - R-4 (preservation): The `dev/scripts/dev_player.gd` change SHALL be confined to the hint line — no other source in the file SHALL change; runtime behavior is preserved because the edit is a text literal only.
 - R-5: The `dev_player.gd` edit SHALL land through the route the authoring mandate's fact-gate selects at edit time — the gdmcp route if the project is provisioned, the pre-provision bootstrap exception otherwise — and the edit's provenance record SHALL name the deciding fact.
+- R-6 (amended 2026-12-28, developer directive): `scripts/build_story.sh`'s docker fallback SHALL invoke the compiler the `alanbchristie/inform-compiler` image actually provides, so R-3's documented command succeeds on a machine with docker and no local inform7 CLI.
 
 ## Success criteria
 
@@ -63,6 +64,7 @@ Observed failure: the three grep hits.
 | R-3 | SC-3 |
 | R-4 | SC-4 |
 | R-5 | SC-5 |
+| R-6 | SC-3 (the documented command exercises the docker fallback directly) |
 
 ## Documentation Sources
 
