@@ -35,6 +35,10 @@ Observed failure: the three grep hits.
 - R-5: The `dev_player.gd` edit SHALL land through the route the authoring mandate's fact-gate selects at edit time — the gdmcp route if the project is provisioned, the pre-provision bootstrap exception otherwise — and the edit's provenance record SHALL name the deciding fact.
 - R-6 (amended 2026-12-28, developer directive): `scripts/build_story.sh`'s docker fallback SHALL invoke the compiler the `alanbchristie/inform-compiler` image actually provides, so R-3's documented command succeeds on a machine with docker and no local inform7 CLI.
 
+### SC-3 disposition (2026-12-28)
+
+R-6 **delivered and verified**: the docker fallback now stages the image's `/story.inform` layout and drives its ni→inform6→cBlorb pipeline; executed evidence — the compiler ran to the translation stage (5 problems) instead of the prior exit 127. SC-3 as written is thereafter **BLOCKED with root cause outside this spec's surface**: the submodule's `cloak.ni` is 2007-era verbatim source whose phrasing contract was removed from every obtainable Inform library (SR `3/120430` probed in alanbchristie/katre/jkmatila images, evidence 2026-12-28); no compatibility mode exists. SC-3's remedy is routed to the owning spec **inform7-godot-dev#10** (`scripts/build_story.sh`-interface toolchain fix; SC-1 there is this spec's SC-3 equivalent). Per the implement card, BLOCKED is recorded with root cause; the criterion is not weakened.
+
 ## Success criteria
 
 | ID | Criterion | Class | Instrument |
@@ -64,7 +68,7 @@ Observed failure: the three grep hits.
 | R-3 | SC-3 |
 | R-4 | SC-4 |
 | R-5 | SC-5 |
-| R-6 | SC-3 (the documented command exercises the docker fallback directly) |
+| R-6 | SC-3 (the documented command exercises the docker fallback directly); fallback verified operating, residual translated to #10 |
 
 ## Documentation Sources
 
