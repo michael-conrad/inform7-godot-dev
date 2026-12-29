@@ -33,7 +33,7 @@
 
 - SC-1: acting — one docker/toolchain build run per attempt; skipping — the harness's compile step stays broken, blocking every later roadmap phase's transcripts.
 - SC-2: acting — one interpreter transcript run; skipping — a built-but-broken game ships into the M1 diff.
-- SC-3/SC-4: acting — one pointer/absence read, one pattern sweep, and two doc read-backs; skipping — a stale pointer or stale docs silently contradict the landed route.
+- SC-3/SC-4/SC-5: acting — one pointer/absence read, one route-commit scope read, one pattern sweep, and two doc/record read-backs; skipping — a stale pointer, stale docs, or an unanchored landing record silently contradicts the landed route.
 
 ## Success criteria
 
@@ -41,13 +41,24 @@
 |---|---|---|---|
 | SC-1 | The documented command builds the adopted sample with the current compiler | behavioral | run the documented command naming the adopted sample's canonical path; assert exit 0 and `dev/builds/<name>.ulx` exists |
 | SC-2 | The compiled game's own transcript is sane (build-input sanity, not byte-verification) | behavioral | run the `.ulx` under the reference interpreter (`build_reference.sh`'s glulxe) through the acceptance move script R-3's landing record states; assert the stated terminal shape (the game's win/loss outcome and scoring conditions, as the landing record defines them) and no interpreter errors |
-| SC-3 | Sample lives in the parent tree; the submodule carries no stale game text | structural | the adopted sample exists at the documented `dev/test/games/` path; after #1's merge: `git submodule status dev/addons/glulxe_gd` resolves to the removal commit's pointer state and the submodule's `test/games/cloak_of_darkness/` no longer exists |
+| SC-3 | Sample lives in the parent tree; the submodule carries no stale game text; the route commit respects the boundaries | structural | the adopted sample exists at the documented `dev/test/games/` path; after #1's merge: `git submodule status dev/addons/glulxe_gd` resolves to the removal commit's pointer state and the submodule's `test/games/cloak_of_darkness/` no longer exists; and the route commit's `git show --stat` lists only the submodule pointer bump plus R-4's enumerated parent-owned surfaces (zero content changes under `dev/addons/`, zero build entry points outside `scripts/build_story.sh`, and the docker route still referencing the maintainer-current unpinned image — no version-pinned vintage route) |
 | SC-4 | Docs match the landed route | structural | read-back: `docs/repo-setup.md` + AGENTS.md harness statement name the current-compiler route and the adopted sample's command; and a text sweep over R-4's enumerated sweep population (`.issues/` stores and `.opencode/` excluded) asserts zero occurrences of each pattern in `{cloak_of_darkness, byte-verbatim, verbatim source, 6G60}`; and the same population's read-back asserts no byte-verbatim-2007-source compile requirement statement |
+| SC-5 | The landing record states its provisions (and grounds the no-synthetic-source negative) | structural | read-back over the adopted game's README: it states the upstream source the game came from, the Inform generation it is known to compile with, the acceptance move script SC-2's instrument uses, and the game's terminal shape SC-2 asserts; the stated upstream source is an upstream-maintained current-Inform-compatible source (never a hand-modernized or hand-rolled source) |
+
+## Traceability
+
+| Requirement | Verifying criteria |
+|---|---|
+| R-1 (documented command builds adopted sample) | SC-1 |
+| R-2 (no vintage toolchain; no synthetic source; no toolchain outside the interface; no submodule change in the route commit) | SC-3 (interface-only route + zero submodule content changes + no version-pinned vintage route), SC-4 (`6G60`-class pattern negatives in the documented population), SC-5 (provenance statement grounds the no-synthetic-source negative) |
+| R-3 (landing record provisions) | SC-5 (content read-back), SC-2 (consumer instrument) |
+| R-4 (docs match the route) | SC-4 |
+| R-5 (pointer bump rides a real parent change) | SC-3 (post-merge pointer state + route-commit scope) |
 
 ## Dependencies
 
 | Reference | Relationship | Status |
 |---|---|---|
 | inform7-godot#1 | removal of the stale 2007 sample from the submodule; SC-3 consumes its merged commit via R-5's pointer bump | sibling spec, filed 2026-12-29 |
-| inform7-godot-dev#7 | delivered R-6 (docker fallback invocation fix); SC-1's command runs only because of it | delivered branch work |
-| inform7-godot-dev#5 | SC-5 of #5 hard-codes the superseded `dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni` build command; the path corrections this spec delivers (R-4/SC-4) supersede that command statement — #5's #10-routing pointer (in #5's SC-3 disposition section) coordinates this hand-off | open |
+| inform7-godot-dev#5 | R-4/SC-5 (open) hard-code the superseded `dev/addons/glulxe_gd/test/games/cloak_of_darkness/cloak.ni` build command; the corrected documented command this spec delivers (R-4/SC-4) supersedes those provisions | open |
+| inform7-godot-dev#7 | delivered R-6 (docker fallback invocation fix); SC-1's command runs only because of it; #7's SC-3-disposition section (closed) carries the routing pointer to this spec — this spec's SC-1 on the adopted sample is that disposition's equivalent | closed, delivered |

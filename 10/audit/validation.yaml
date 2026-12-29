@@ -31,4 +31,25 @@ spec:
         ground: "R-4 and SC-4 said 'no parent-owned text surface' for the pattern set while the corpus clause enumerated a bounded list — the unbounded population would include .issues/ history records where zero-occurrence cannot hold"
     remediation: "Dependencies row re-pointed to #5 SC-5 with the supersession relationship stated; R-4/SC-4 sweep population bounded to the enumerated corpus (with .issues/ stores and the .opencode/ deck explicitly outside the population)"
   round_4:
-    verdict: PENDING_DISPATCH
+    verdict: FAIL
+    dispatch: "fresh-context reviewer round 4, 2026-12-29 (ses_d3fc622a5ffeItADaeHsAjOv0Y); full-artifact read"
+    findings:
+      - class: "fabricated claims / cross-reference sufficiency"
+        ground: "Dependencies row attributed a #10-routing pointer and an SC-3-disposition section to #5; both exist in closed #7's spec, not #5's (store read-back verified: #5 = dev-folder-setup spec with R-4/SC-5 hard-coding the cloak command; #7 = stale-path spec carrying the disposition)"
+    remediation: "Dependencies rows re-grounded on store read-back — #5 row states its own R-4/SC-5 provisions and this spec's supersession; #7 row owns the routing pointer"
+    structural_reevaluation:
+      trigger: "cycle count (cycle 4)"
+      outcome: Sound
+      grounds: "repo boundaries clean (round-4 proactive checks); separation of concerns, decomposition, fatness, and intent reachability all judged sound — the cycle-4 finding was a factual cross-reference error, remediated in place; the artifact's structure stands"
+  round_5:
+    verdict: FAIL
+    dispatch: "fresh-context reviewer round 5, 2026-12-29 (ses_d3fc4ea5fffe1302U0AyqaO9QJ); full-artifact read"
+    findings:
+      - class: "traceability both directions / gap analysis"
+        ground: "R-2's four prohibitions and R-3's landing-record provisions had no verifying criteria; SC-2 consumed the landing record without verifying its content; the spec carried no traceability mapping"
+    remediation: "new SC-5 (landing-record content read-back, also grounding the no-synthetic-source negative); SC-3's instrument extended with the route-commit scope read (interface-only build path, zero submodule content changes, no version-pinned vintage route); R→SC traceability table added"
+  round_6:
+    verdict: PASS
+    dispatch: "fresh-context reviewer round 6, 2026-12-29 (ses_d3fc313edffehX7sbt0I4nRf50); full-artifact read"
+    findings: []
+    notes: "remediation confirmed; cross-references verified against #1, #5, #7 artifacts; repo-boundary containment, negative-space, omission question all clean"
