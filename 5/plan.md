@@ -115,8 +115,8 @@ Item ordering states one deliverable chain; each item's run output is its eviden
   - RED: the workspace's current `+`-dirty submodule row is the unremediated debt I-2 clears.
   - GREEN: none needed — consequence of I-2; this item verifies the end state.
   - Tier marks: instrument class — fact check (git read-backs); no authored test.
-  - Instrument: `git submodule status` shows the gitlink at `890b319` with no dirty marker; `git -C dev/addons/glulxe_gd status --porcelain` shows no entry outside the sanctioned `.issues/` mount (per the amended R-12/SC-12 — the `?? .issues/` line is expected).
-  - Guard: no submodule HEAD movement or content change since I-2 — the read-back runs after the last mutating item; `.issues/` is never committed, ignored, or deleted by this work.
+  - Instrument: `git submodule status` shows the gitlink at `890b319` with no dirty marker; `git -C dev/addons/glulxe_gd status --porcelain` shows no entry outside the sanctioned `.issues/` mount and engine-generated `.uid` artifacts (per the amended R-12/SC-12 — those untracked lines are expected).
+  - Guard: no submodule HEAD movement or content change since I-2 — the read-back runs after the last mutating item; `.issues/` and `.uid` artifacts are never committed, ignored, or deleted by this work.
 
 - **I-14 — Edit-record provenance (SC-13)**
   - Deliverable: none — read-back item over the work's edit record.
@@ -146,7 +146,9 @@ Reasons: provisioning creates the `.godotengine/` binary every `godot.sh` call (
 - The gdmcp edit command surface for I-5 → discovered live from the running MCP service (route: the provisioned tool's own `--help`/docs at execution time), not pre-specified.
 - Fresh-launch vs adoption on I-9 → runtime fact (whether an editor instance is already running); both paths instrumented, the branch decided by the launcher's own output (spec SC-8/SC-15).
 - The tagged-SHA duty on the I-2 pointer capture → owned by `git-workflow-branch` rule 3 as deck discipline (a precondition of recording the pointer), verified at PR creation by `git-workflow-pr` §2(d-2); not a spec-SC work item.
+- R-12 (clean working tree): the tracked-content sense — untracked entries limited to the sanctioned `.issues/` mount and engine-generated `.uid` artifacts; no tracked dirt (amended in place 2026-12-29, twice, revision-recorded).
 - The submodule `.issues/` mount's untracked presence → expected workspace fact under the amended R-12/SC-12 (spec revision 2026-12-29); no disposition change needed.
+- Godot-4.8 `.uid` artifacts landing in the submodule tree → expected engine behavior under the second amended R-12/SC-12 (2026-12-29); never committed by this work; the parent-side sibling surface is #13.
 - No deferred decisions otherwise: every SC's implementation route is stated by the spec's instruments.
 
 ## Traceability

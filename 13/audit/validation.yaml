@@ -1,0 +1,16 @@
+spec:
+  - cycle: 0
+    verdict: CONVERSION
+    findings: []
+    note: >-
+      Work-entry conversion (issues card §5, agent-owned): defect report
+      filed 2026-12-29 during inform7-godot-dev#5's headless-import
+      instrument run, triage verdict actionable; search-before-filing swept
+      the root store (11 records) — no other record covers the mount
+      contract, #5 excludes it. Pre-triage freshness gate ran 2026-12-29:
+      root main = origin/main = 06a8c91; submodule HEAD = origin/main =
+      890b319; gitlink clean. Remote comment set read pre-conversion: 0
+      comments. Report requirements R-1…R-4 superseded by the spec's R-set.
+      Developer deferral recorded in the spec's User Intent field
+      (2026-12-29: "I have no clue, you wrote the specs, not me.").
+      Approval and plan/implementation gates remain developer-owned.
