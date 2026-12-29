@@ -1,16 +1,34 @@
 spec:
   revision_2026-12-29:
-    trigger: "developer review directive — era-frozen toolchain route rejected; hand-modernization rejected as synthetic data; adopted known-good sample directive"
+    trigger: "developer review directives — era-frozen toolchain route rejected; hand-modernization rejected as synthetic data; sample game re-homed to the parent (interpreter-submodule placement rejected); adopted known-good sample directive"
     scoping_verdict: whole-artifact
-    consumers_enumerated: "Approach Chosen; Key Design Decisions; R-1..R-4; SC-1..SC-4 (SC-3 superseded by pointer/adoption check); Not Included; Dependencies — all re-derived in the rewrite"
-    fat_self_conflict: "net slim — vintage-provisioning route, era chronology, hand-modernization alternative, byte-verbatim requirements all deleted; no self-conflicts remain"
-    cross_concern_stacking: "sibling merge (inform7-godot#1) precedes the parent route commit; pointer bump rides the route commit (R-3); SC-1/SC-2 execute at/after the pointer bump; SC-3/SC-4 read the resulting state"
+    consumers_enumerated: "all sections re-derived (Approach, Key Design Decisions, R-1..R-5, SC-1..SC-4, Not Included, Dependencies) across both whole-artifact rewrites"
+    fat_self_conflict: "net slim — vintage-provisioning route, era chronology, hand-modernization alternative, byte-verbatim provenance requirements, and the dissolved spanning-split plumbing all deleted; no self-conflicts remain"
+    cross_concern_stacking: "sibling removal commit (inform7-godot#1) precedes the parent route commit; pointer bump rides the route commit (R-5); SC-1/SC-2 execute at the route commit; SC-3/SC-4 read the resulting state"
   round_1:
     verdict: FAIL
     dispatch: "fresh-context reviewer, 2026-12-29 (ses_d3fcaf6cfffe5VrfScLVVJ12Sw)"
     findings:
       - class: "5 — incapable/mismatched instrument (with gap-analysis grounding)"
         ground: "R-1/R-4's negative doc requirements ('cloak_of_darkness path no longer appears'; no verbatim-2007 claim on parent-owned surfaces) were scoped broader than SC-4's two-file read-back instrument, leaving violations outside the named files undetectable"
+    remediation: "instrument widened to a repo-wide text sweep; R-1's inline negative replaced by the R-4 reference"
   round_2:
-    remediation: "instrument widened to a repo-wide text sweep over all parent-owned text surfaces (docs, README, harness scripts' guidance text, dev/ bootstrap sources), asserting zero verbatim-2007 claims and zero superseded cloak path occurrences; R-1's inline negative replaced by the R-4 reference — requirement scope unchanged, instrument now matches it"
+    verdict: FAIL
+    dispatch: "fresh-context reviewer round 2, 2026-12-29 (ses_d3fc9b9feffe8CwTPIX29onO4r); full-artifact read"
+    findings:
+      - class: "4 — ambiguous criterion / cross-reference gap"
+        ground: "SC-2's instrument referenced 'the game's stated opening-move script' and 'a clean transcript shape the game itself defines' with no requirement supplying those artifacts at a bindable location"
+      - class: "4 — ambiguous instrument (remediation incomplete)"
+        ground: "SC-4's verbatim-2007 negative remained a semantic read under a sweep description without enumerated patterns"
+    remediation: "new R-3 landing-record requirement (provenance, acceptance move script, terminal shape stated beside the adopted game) anchoring SC-2; SC-4 negative replaced with the enumerated pattern set plus bounded corpus read-back; between rounds, the developer architecture ruling (interpreter-submodule placement rejected) dissolved the spanning split — adoption re-homed to the parent tree, sibling inform7-godot#1 re-scoped to removal, whole-artifact rewrite performed before the next dispatch"
+  round_3:
+    verdict: FAIL
+    dispatch: "fresh-context reviewer round 3, 2026-12-29 (ses_d3fc7be3bffevqWWgZVBnbpzsR); full-artifact read"
+    findings:
+      - class: "cross-reference sufficiency — inaccurate sibling criterion reference"
+        ground: "Dependencies row named #5's story-build criterion as SC-3; #5's actual story-build criterion is SC-5 (the submodule cloak path command)"
+      - class: "4 — ambiguous criterion / undefined sweep population"
+        ground: "R-4 and SC-4 said 'no parent-owned text surface' for the pattern set while the corpus clause enumerated a bounded list — the unbounded population would include .issues/ history records where zero-occurrence cannot hold"
+    remediation: "Dependencies row re-pointed to #5 SC-5 with the supersession relationship stated; R-4/SC-4 sweep population bounded to the enumerated corpus (with .issues/ stores and the .opencode/ deck explicitly outside the population)"
+  round_4:
     verdict: PENDING_DISPATCH
