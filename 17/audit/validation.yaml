@@ -1,0 +1,58 @@
+spec:
+  - round: 1
+    date: "2026-12-30"
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "ambiguous criterion (class 4)"
+        description: >-
+          SC-3's 'writes land only under .tools/inform/' element contradicted R-1's
+          flatpak primary path in effect (flatpak install --user writes to the user's
+          flatpak store); the spec resolved neither reading.
+        remediation: >-
+          SC-3 now scopes the containment to the script's own artifact writes and
+          explicitly names the flatpak package-manager store as the mechanism's own
+          user-scoped location, not the script's artifact destination.
+      - id: F2
+        class: "gap analysis / cross-reference sufficiency (analysis families)"
+        description: >-
+          SC-6's instrument read the submodule roadmap README, which carries none of
+          the compared wording until the sibling's implementation lands; no ordering
+          precondition was stated, so R-4 and SC-6 conflicted in effect.
+        remediation: >-
+          SC-6's comparison source is now the sibling spec's mandated wording (its
+          R-2/SC-1/SC-2/SC-4 elements), read from the sibling's spec artifact; the
+          Dependencies row states the sibling's implementation landing is not a
+          precondition for this check.
+      - id: F3
+        class: "traceability (analysis family)"
+        description: >-
+          R-1's share-material copy element (load-bearing: the CLI needs the Inter
+          kits to compile) was verified by no SC.
+        remediation: >-
+          SC-1's criterion and instrument now observe the share-material tree under
+          .tools/inform/; SC-3's copy element names the share material.
+      - id: F4
+        class: "imprecision (mis-scoped claim)"
+        description: >-
+          The apt-fallback-drift edge case directed revising 'the R-4/SC-4 version
+          figures', which do not exist there; the apt figures live in the
+          Documentation Sources row.
+        remediation: >-
+          The resolution now names its actual home: the Documentation Sources apt row
+          and any R-4/SC-4 wording that names apt versions.
+    proactive_checks:
+      negation: "yes"
+      preservation: "yes"
+      repo_boundary: "pass (both prongs)"
+    revision_scoping_verdict: targeted-delta
+    scoping_grounds: >-
+      Touched passages: the SC-1, SC-3, and SC-6 cells, the sibling Dependencies row,
+      and the apt-fallback-drift entry. Consumer enumeration complete: the section 6
+      traceability mappings and the section 8 cost-frame rows remain accurate under
+      the new texts; no other passage cites them. No layout restructuring.
+    fat_selfconflict_re_evaluation: >-
+      Not fat; no self-conflicts; net change is element-scoping, one comparison-source
+      re-anchoring, one element addition, and one pointer correction — no
+      requirement-content deletions.
+    stacking_analysis: "No cross-concern conflicts; five disjoint edits, order-independent."
