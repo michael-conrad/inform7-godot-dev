@@ -178,3 +178,37 @@ spec:
       closed: 5 rounds, structural re-evaluation at cycle 4 (Sound), higher-level fix
       (R-2 branch inventory + SC-9) landed, recurring-family closure at round 5. The
       artifact now waits on the developer's approval gate.
+
+plan:
+  - round: 1
+    date: "2026-12-30"
+    verdict: FAIL
+    findings:
+      - id: P1
+        class: "internal inconsistency + surface coverage + exclusions-versus-reach (classes 5/14 + family)"
+        description: >-
+          Item 2's sequential-renumber design (insert after row 3, renumber the
+          '#' column) changed cells its guard/deliverable did not enumerate and
+          produced hunks the item-4 sweep's named-surface set rejected — the
+          renumbered '#' cells lie in no spec-named passage, so the committed
+          diff would fail SC-8 as delivered.
+        remediation: >-
+          Non-renumbering insertion adopted: the Sequence table already uses
+          letter-suffixed slots (2a/2b), so the toolchain row lands in slot 3a;
+          item 2's deliverable, guard, and item 4's sweep instrument reconciled
+          to the zero-collateral design — every named surface holds literally
+          against SC-8.
+    reviewer_note: >-
+      All RED current-state claims verified against the live tree; structure
+      conformance and traceability otherwise checked and clean; single finding.
+  - round: 2
+    date: "2026-12-30"
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings; no caveat attached to any item. Loop closed: 2 cycles.
+      The covered SCs, REDs re-verified against the live tree, the 3a-slot
+      facts confirmed (2a/2b pattern present, no toolchain row), feasibility
+      surfaces confirmed (flatpak app installed user-scope with the three
+      compiler binaries; provision-godot.sh precedent mechanics present;
+      sibling spec #13 artifact carries the SC-6 cited elements).
