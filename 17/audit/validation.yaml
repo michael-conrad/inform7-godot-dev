@@ -83,3 +83,40 @@ spec:
     fat_selfconflict_re_evaluation: >-
       Not fat; no self-conflicts; net change is one enumeration element.
     stacking_analysis: "No cross-concern conflicts; single edit."
+  - round: 3
+    date: "2026-12-30"
+    verdict: FAIL
+    findings:
+      - id: F6
+        class: "traceability (analysis family) — third sighting of the class (round 1 F3, round 2 F5)"
+        description: >-
+          R-2's wrong-artifact refusal branch (nonzero exit when the version check
+          fails) was verified by no criterion: SC-1/SC-2 run only the happy and no-op
+          paths; SC-3 covered the check's existence and pin but not its failure
+          branch. KDD 3's 'mismatch → restore' also contradicted R-2's nonzero-exit
+          mandate in effect, and the spec never stated where the version check runs.
+          The round-2 record's exhaustive-walk claim was wrong: the walk covered
+          affirmative elements but not each mandate's failure/negation branches.
+        remediation: >-
+          SC-3 now enumerates the version check's failure branch: run on the staged
+          copy, nonzero exit before the install finalizes. KDD 3 now states the
+          two-tier behavior explicitly (healthy → no-op; already-provisioned wrong →
+          restore with exit 0; install-time wrong → nonzero exit, never installed).
+    proactive_checks:
+      negation: "yes"
+      preservation: "yes"
+      repo_boundary: "pass (both prongs)"
+    revision_scoping_verdict: targeted-delta
+    scoping_grounds: >-
+      Touched passages: the SC-3 criterion cell and KDD 3. Consumers: the section 6
+      rows mapping R-2 to SC-2/SC-3 (content unchanged), and the 'Already provisioned,
+      wrong version' edge case (consistent with KDD 3's stated two-tier behavior). No
+      layout restructuring.
+    fat_selfconflict_re_evaluation: >-
+      Not fat; no self-conflicts remaining (the KDD-3/R-2 contradiction is resolved);
+      net change is one enumeration element and one KDD reword.
+    stacking_analysis: "No cross-concern conflicts; two disjoint edits."
+    loop_note: >-
+      Traceability class third sighting for this artifact. The count trigger mandates
+      the structural re-evaluation before further in-place revision at the next
+      failing cycle (cycle 4).
