@@ -41,7 +41,7 @@ git submodule set-url dev/addons/glulxe_gd <real-inform7-godot-url>
 | `sha256 mismatch … refusing to install` | upstream asset changed or corrupted download — do not override; re-verify against docs/godotengine-directory.md record first |
 | `godot_mcp: cloning failed` | use `PLUGIN_LOCAL_SOURCE=<dir-with-plugin.cfg>` vendored copy (e.g. the numbers game's `…/mukunum-akisuwok-mayuk/addons/godot_mcp`), or manual clone into `dev/addons/godot_mcp` |
 | MCP not reachable after `launch.sh` 45 s | editor still booting (slow import) or plugin disabled — check Godot editor plugin panel; gdmcp calls fail until `:9080` answers |
-| `no inform7 CLI and no docker` | install one; the Inform compiler is an **offline build step only**, never shipped |
+| `no inform7 CLI and no docker` | provision the toolchain — primary: `scripts/provision-inform.sh` (pins latest Inform 7 stable, v10.1.2, into the gitignored `.tools/inform/bin/`); fallback: `sudo apt install inform6-compiler` (apt carries no inform7 package). The compiler is an **offline build step only**, never shipped |
 | Submodule dirty after plugin dev | commit inside the submodule repo, then commit the parent's gitlink bump |
 
 ## Boundaries (already enforced by `.gitignore` + AGENTS.md)
