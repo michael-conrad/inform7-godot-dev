@@ -120,3 +120,48 @@ spec:
       Traceability class third sighting for this artifact. The count trigger mandates
       the structural re-evaluation before further in-place revision at the next
       failing cycle (cycle 4).
+  - round: 4
+    date: "2026-12-30"
+    verdict: FAIL
+    findings:
+      - id: F7
+        class: "gap analysis (analysis family) — fourth sighting of the class (F3, F5, F6)"
+        description: >-
+          KDD 3 and the 'Already provisioned, wrong version' edge case promise the
+          health check's restore branch (re-provision a wrong build, exit 0), but no
+          success criterion verifies it: SC-1 runs only the fresh path, SC-2 only the
+          healthy no-op, SC-3 enumerates the install-time refusal branch only.
+    structural_reevaluation:
+      outcome: Sound
+      grounds: >-
+        Repo boundaries: clean (parent repo, home store, sibling split). Separation
+        of concerns: script + its naming docs are one coupled deliverable pair, one
+        approval batch. Decomposition: not over-fat; the docs half (R-4-R-8) has
+        never produced a finding. Intent: reachable and accurate. The structure
+        stands; the defect is the script deliverable's verification design — its
+        behavioral contract is a five-branch state machine covered piecemeal across
+        SC-1/SC-2/SC-3, so each round discovered the next uncovered branch. The
+        higher-level fix: enumerate the state machine's branches in R-2 itself and
+        map each branch to a criterion.
+    remediation_plan: >-
+      R-2 rewritten to name all five branches (a)-(d) plus staging/atomic-move;
+      SC-9 added: the restore branch (b) as a behavioral check (plant a wrong-version
+      binary, observe re-provisioning, exit 0, restored version); R-2's traceability
+      row now SC-2, SC-3, SC-9; cost frame and completion gate updated; the edge case
+      names SC-9. Per the loop rule, exactly one further remediation cycle per
+      defect-class family runs before escalation fires.
+    proactive_checks:
+      negation: "yes"
+      preservation: "yes"
+      repo_boundary: "pass (both prongs)"
+    revision_scoping_verdict: whole-artifact
+    scoping_grounds: >-
+      The higher-level fix touches R-2, the SC table (new SC-9), section 6, section 8,
+      section 9, and section 10 — consumers span most sections; whole-artifact
+      applies.
+    fat_selfconflict_re_evaluation: >-
+      Not fat; no self-conflicts; net change is one requirement reword, one new SC,
+      and the mapping/cost/gate updates — no deletions.
+    stacking_analysis: >-
+      No cross-concern conflicts; the edits land in one pass (R-2 first, then the
+      mapping/gate updates), order-independent.
