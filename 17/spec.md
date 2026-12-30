@@ -49,7 +49,7 @@ Observed failures (2026-12-30): `docs/repo-setup.md` carries no Inform-toolchain
 ## 3. Requirements
 
 - R-1 (SHALL): `scripts/provision-inform.sh` SHALL exist in the parent repo and SHALL provision the pinned Inform toolchain from official precompiled binaries: primary source = the Flathub flatpak `com.inform7.IDE` (stable), installed user-scope without runtime deps (`flatpak install --user --no-deps`), its compiler binaries (`libexec/inform7-ide/inform7`, `inform6`, `inblorb`) and share material copied into the gitignored `.tools/inform/`; fallback source = the v10.1.2 release `.deb` (sha256 `2a238e3d2da7b583334cc2cfa4fd88eda6d44b83d8ba8117c0664e0740b6ac40`), extracted and copied the same way. [developer: "per your recommendation"; "the versioning clearly indicates the flatpak version is NEWER and more RECENT"]
-- R-2 (SHALL): the script SHALL pin by toolchain version — its health check verifies `.tools/inform/bin/inform7` reports "10.1.2" (`inform7 -version`), and on the .deb path SHALL verify the asset sha256 before extracting — and SHALL be idempotent (re-run with the healthy pinned artifacts present is a no-op) and fail with a nonzero exit rather than install wrong or partial artifacts, with a staging + atomic-move install per the `scripts/provision-godot.sh` precedent. [repo precedent: provision-godot.sh health-check/mismatch-restore/atomic-install mechanics]
+- R-2 (SHALL): the script SHALL implement the health-check state machine explicitly, with every branch named here: (a) healthy pinned build present (`.tools/inform/bin/inform7` reports "10.1.2") → no-op; (b) already-provisioned wrong build present → restore by re-provisioning to the pinned version, exit 0; (c) the install-time version check on the staged copy fails → nonzero exit before the install finalizes (a wrong-toolchain artifact is never installed); (d) download or sha256 verify fails (the .deb path SHALL verify the asset sha256 before extracting) → nonzero exit, no install; and all installs use a staging + atomic-move per the `scripts/provision-godot.sh` precedent. [repo precedent: provision-godot.sh health-check/mismatch-restore/atomic-install mechanics]
 - R-3 (SHALL NOT): the script SHALL NOT commit, push, or ship compiler artifacts — nothing under `.tools/` enters git (`.gitignore` line 2), and the compiler remains an offline fixture-producer only. [AGENTS.md: "offline build step only, never shipped"]
 - R-4 (SHALL): `docs/repo-setup.md`'s ordered setup sequence SHALL include the Inform toolchain requirement — primary route: provision via `scripts/provision-inform.sh` (pinned v10.1.2 into `.tools/inform/bin/`); fallback: `sudo apt install inform6-compiler` — and SHALL state that apt carries no inform7 package. [developer: "not listed as a project requirement"; "provide the info on what is needed from apt."]
 - R-5 (SHALL): repo-setup.md's failure map SHALL gain a row for the missing-compiler case carrying both routes' remedies. [developer complaint: the failure map covers only the story-build path]
@@ -69,6 +69,7 @@ Observed failures (2026-12-30): `docs/repo-setup.md` carries no Inform-toolchain
 | SC-6 | repo-setup.md's toolchain wording matches the sibling spec's mandated wording — `michael-conrad/inform7-godot#13`'s R-2/SC-1/SC-2/SC-4 elements (provision-script route, v10.1.2, install commands) | structural | read `docs/repo-setup.md` and the sibling's `dev/addons/glulxe_gd/.issues/13/spec.md`; compare the statements |
 | SC-7 | repo-setup.md no longer presents the docker image as current-Inform; it is marked legacy 6M62 where named | structural | read the file; verify the story-build wording |
 | SC-8 | The scoped diff touches only `scripts/provision-inform.sh` and `docs/repo-setup.md`'s named passages; `build_story.sh`, `provision-godot.sh`, `build_reference.sh`, and the rest of repo-setup.md are unchanged | structural | read the diff hunks; verify each hunk lies in the named surfaces |
+| SC-9 | The restore branch (R-2(b)): with a wrong-version build present in `.tools/inform/`, the script re-provisions it to the pinned version and exits 0 | behavioral | place a wrong-version `inform7` in `.tools/inform/bin/` (a dummy executable that is not the pinned build), run the script, observe the re-provisioning output, exit 0, and `.tools/inform/bin/inform7 -version` printing "10.1.2" after the run |
 
 ## 5. Dependencies
 
@@ -83,7 +84,7 @@ Observed failures (2026-12-30): `docs/repo-setup.md` carries no Inform-toolchain
 | Requirement | Verified by |
 |---|---|
 | R-1 | SC-1, SC-3 |
-| R-2 | SC-2, SC-3 |
+| R-2 | SC-2, SC-3, SC-9 |
 | R-3 | SC-3 |
 | R-4 | SC-4 |
 | R-5 | SC-5 |
@@ -112,6 +113,7 @@ Observed failures (2026-12-30): `docs/repo-setup.md` carries no Inform-toolchain
 - SC-1: acting = one ~14 MB flatpak app download (user-scoped, no runtime) + file copy, seconds-to-minutes once. Skipping = unverified provisioning; the roadmap's primary route would name a script nobody has run.
 - SC-2: acting = a seconds-long second run. Skipping = the no-op path unverified; a non-idempotent script re-provisions on every invocation.
 - SC-3–SC-8: acting = bounded reads of two files. Skipping = an unpinned or git-mutating script, or setup docs that re-ship the wall the developer hit.
+- SC-9: acting = one restore run after planting a dummy wrong-version binary (minutes). Skipping = the restore branch unverified; a script that fails to re-provision a wrong build passes the rest of the set.
 
 ## 9. Edge Cases
 
@@ -120,13 +122,13 @@ Observed failures (2026-12-30): `docs/repo-setup.md` carries no Inform-toolchain
 - **Flathub serves a newer wrapper carrying the same toolchain** — Condition: a 2.0.4-style update keeps `inform7` 10.1.2. Expected: the version check passes; the script no-ops or re-provisions identically. Resolution: accepted by the version pin (KDD 1).
 - **Flathub serves a wrapper carrying a newer toolchain** — Condition: the installed `inform7` reports something other than 10.1.2. Expected: the health check fails loudly and the pin is re-evaluated before implementation proceeds (newer stable = re-pin, docs follow). Resolution: revise R-1's pin in place, recorded in the validation record and re-validated, before implementation; SC-1/SC-2 then run against the revised pin.
 - **flatpak CLI absent** — Condition: `command -v flatpak` fails. Expected: the script falls back to the .deb route. Resolution: the R-1 fallback ladder.
-- **Already provisioned, wrong version** — Condition: `.tools/inform/bin/` holds a different build. Expected: the health check detects the mismatch and re-provisions (the provision-godot.sh mismatch-restore path). Resolution: health check compares the pin.
+- **Already provisioned, wrong version** — Condition: `.tools/inform/bin/` holds a different build. Expected: the health check detects the mismatch and re-provisions (the provision-godot.sh mismatch-restore path), verified by SC-9. Resolution: health check compares the pin.
 - **apt fallback drift** — Condition: apt package versions differ from the pinned figures at implementation time. Expected: the pins are re-verified against live apt facts before implementation begins. Resolution: revise the affected passages in place with the re-verified facts — the Documentation Sources apt row and any R-4/SC-4 wording that names apt versions — recorded in the validation record and re-validated; implementation then follows the revised criteria.
 - **Docker image gains a 10.x tag upstream** — Condition: the image is updated before implementation. Expected: the story-build wording's facts are re-verified before implementation begins. Resolution: revise the affected criterion elements in place with the re-verified facts, recorded in the validation record and re-validated; implementation then follows the revised criteria.
 - **Sibling wording drift** — Condition: the submodule spec's toolchain wording changes during approval. Expected: SC-6 re-syncs to it. Resolution: the revision flows through this record in the same workflow.
 
 ## 10. Completion gate
 
-Every success criterion SC-1–SC-8 passes before the deliverable is complete; partial implementation is not permitted.
+Every success criterion SC-1–SC-9 passes before the deliverable is complete; partial implementation is not permitted.
 
 🤖 Co-authored with AI: build (deepseek-v4-pro)
