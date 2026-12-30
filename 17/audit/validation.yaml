@@ -56,3 +56,30 @@ spec:
       re-anchoring, one element addition, and one pointer correction — no
       requirement-content deletions.
     stacking_analysis: "No cross-concern conflicts; five disjoint edits, order-independent."
+  - round: 2
+    date: "2026-12-30"
+    verdict: FAIL
+    findings:
+      - id: F5
+        class: "traceability (analysis family) — second sighting of the class (round 1 F3)"
+        description: >-
+          R-2's staging + atomic-move element (the mechanism behind the
+          fail-rather-than-partial-install mandate) was verified by no criterion:
+          SC-3's enumeration omitted it, SC-1/SC-2 observe only end-state and no-op
+          behavior.
+        remediation: >-
+          SC-3's enumeration now carries the staging + atomic-move element. An
+          exhaustive R-element to SC-instrument walk across all eight requirements
+          confirms this was the only remaining unmapped element.
+    proactive_checks:
+      negation: "yes"
+      preservation: "yes"
+      repo_boundary: "pass (both prongs)"
+    revision_scoping_verdict: targeted-delta
+    scoping_grounds: >-
+      Touched passage: the SC-3 criterion cell. Consumers: the section 6 rows mapping
+      R-1/R-2/R-3 to SC-3 — their content is unchanged under the added element. No
+      layout restructuring.
+    fat_selfconflict_re_evaluation: >-
+      Not fat; no self-conflicts; net change is one enumeration element.
+    stacking_analysis: "No cross-concern conflicts; single edit."
