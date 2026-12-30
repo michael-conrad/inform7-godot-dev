@@ -94,8 +94,10 @@ correction in the story-build row. Artifact surfaces: `scripts/provision-inform.
 ### Item 2 — setup-sequence toolchain row + sibling wording consistency
 
 - **Deliverable**: `docs/repo-setup.md`'s Sequence table gains an Inform
-  toolchain row — inserted after the "Provision engine tooling" row, renumbering
-  the `#` column only — carrying: the provision-script primary route
+  toolchain row — inserted into the non-renumbering letter-suffixed slot **`3a`**
+  (the table's own pattern, rows `2a`/`2b` exist), positioned between the
+  "Provision engine tooling" (3) and "Story build" (4) rows, so no other row's
+  cells change — carrying: the provision-script primary route
   (`scripts/provision-inform.sh`, pinned v10.1.2 into `.tools/inform/bin/`) and
   the apt fallback with its install command (`sudo apt install inform6-compiler`),
   and stating apt carries no inform7 package. Wording uses the sibling spec's
@@ -111,8 +113,9 @@ correction in the story-build row. Artifact surfaces: `scripts/provision-inform.
   `.tools/inform/bin/`, the apt command, the no-inform7 statement) — SC-4; then
   read the sibling's `dev/addons/glulxe_gd/.issues/13/spec.md` and compare its
   R-2/SC-1/SC-2/SC-4 mandated elements against the row's statements — SC-6.
-- **Guard**: the surrounding rows' cells (Provision engine tooling, Story build)
-  are unchanged apart from the `#` column renumber — observed by the same read.
+- **Guard**: every other row's cells — including all subsequent rows' `#` cells
+  (the `3a` slot renumbers nothing) and the story-build row's route wording
+  until item 4 — are unchanged: observed by the same read.
 
 ### Item 3 — failure-map missing-compiler row
 
@@ -145,11 +148,13 @@ correction in the story-build row. Artifact surfaces: `scripts/provision-inform.
 - **Tier marks**: no authored test files; instrument = fact-check read + diff
   read.
 - **Instrument**: read the corrected row — verify the provisioned route and the
-  legacy mark — SC-7; then read the branch's full diff (`git diff <base>…`):
-  verify every hunk lies in `scripts/provision-inform.sh` and the three
-  repo-setup.md passages from items 2–4 — SC-8. A hunk outside the named
-  surfaces is a failure to remediate by correcting the offending item, never an
-  accepted outcome.
+  legacy mark — SC-7; then read the branch's full diff (`git diff <base>…`) at
+  hunk level: verify every hunk lies in `scripts/provision-inform.sh` or in one
+  of the three repo-setup.md passages — the `3a` sequence-row hunk (item 2's
+  sole repo-setup.md change; no other row's cells move), the failure-map row
+  (item 3), and the story-build row wording (item 4). A hunk outside
+  the named surfaces is a failure to remediate by correcting the offending
+  item, never an accepted outcome.
 - **Guard**: the Story-build row's command, artifact path, and verification
   cells are unchanged (only the route description wording moves) — observed by
   the same read; the diff sweep itself guards items 1–3's surfaces.
