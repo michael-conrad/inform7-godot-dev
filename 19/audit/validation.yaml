@@ -65,3 +65,9 @@ spec-revision:
         passage: "§5 Dependencies table, sibling row"
         defect: "row's status read 'filed (open)' while the sibling spec's operative truth is delivered (glulxe_gd#31 closed; submodule PR #32 state MERGED, mergeCommit 8229f5b, mergedAt 2026-12-31T22:02:30Z — gh pr view 32, live)"
         repair: "status column updated in place to the verified delivered state; targeted (single table cell, no other consumer of the status value)"
+implementation-reevaluation:
+  - date: 2026-12-31
+    item: "W1 (RED execution)"
+    discovery: "the wiki remote, verified enabled, carries one commit (baeb71f, developer-authored 2026-12-31T15:08-05:00) — the GitHub UI welcome stub 'Welcome to the inform7-godot-dev wiki!' — rather than being fully pageless as the plan §2 verification line originally stated"
+    amendment: "plan §2 wiki-state line amended in place (placeholder commit recorded, integration-by-fast-forward named); W5's RED intent unchanged — the delivered consumer surface (navigation + derived pages) is still absent remotely, so the RED fails for its stated reason; wiki-operations maintainer posture applied (the stub is adapted, never discarded by history rewrite)"
+    verdict: "amended; cycle continues"

@@ -24,7 +24,10 @@ set before the PR.
   wiki-operations card: sync-before-edit, verify-before-push, no force-push).
 - Verified workspace state at planning time (live checks, 2026-12-31):
   - `gh api repos/michael-conrad/inform7-godot-dev --jq .has_wiki` → `true`
-    (the wiki setting is enabled; the wiki carries no pages).
+    (the wiki setting is enabled; amended at W1's execution 2026-12-31: the wiki
+    remote carries one developer-authored placeholder — commit `baeb71f`
+    "Initial Home page", the UI's welcome stub — and no navigation or derived
+    pages; the delivered chain integrates it by fast-forward, never a discard).
   - Parent recorded submodule pointer `2993395` vs submodule checkout HEAD `8229f5b`
     (`git submodule status` `+` row) — the workspace state SC-7's amended criterion
     and item A2 account for.
