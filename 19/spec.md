@@ -96,7 +96,7 @@ in-tree source-of-truth file is modified by this work.
 | SC-4 | The wiki checkout holds a single branch — direct-commit with no feature branches. | structural | `git -C <wiki-checkout> branch -a` lists only the default branch. |
 | SC-5 | Stable structure: page names and headings are stable and the sidebar links the pages. | structural | Read the wiki's `_Sidebar.*`; navigation resolves and page names are stable. |
 | SC-6 | The parent root `AGENTS.md` contains the evergreen-wiki duty text — agent ownership, derivation rule, refresh-on-source-change, direct-commit/agent-managed rule. | structural | Read the parent root `AGENTS.md`; the duty section is present and states those four elements. |
-| SC-7 | The in-tree source-of-truth docs are unchanged by this work: the only tracked change in the parent is the `AGENTS.md` edit. | structural | `git diff` against the base shows `AGENTS.md` changed and no change to `docs/godotengine-directory.md` or `docs/repo-setup.md`. |
+| SC-7 | The deliverable's tracked change set in the parent is exactly the `AGENTS.md` edit plus — when the workspace's submodule checkout HEAD differs from the base's recorded pointer (the `git submodule status` `+` row, enumerated at capture) — the pointer capture of that checkout HEAD, per the deck's dirty-pointer disposition gate (git-workflow-pr 2(d)), whose recorded SHA carries a hash-permanence tag verified on the submodule's remote; `docs/godotengine-directory.md` and `docs/repo-setup.md` are unchanged, and nothing else changes. | structural | `git diff --name-only <base>..<branch>` enumerates every committed change: `AGENTS.md` present; neither in-tree source doc present; any further path only the `dev/addons/glulxe_gd` gitlink, whose recorded SHA's hash-permanence tag is verified on the submodule's remote (`git ls-remote --tags` lists a tag whose commit or peel equals the recorded SHA); zero other paths. |
 
 ## 5. Dependencies
 
@@ -133,8 +133,10 @@ in-tree source-of-truth file is modified by this work.
 - SC-1–SC-6: acting costs one bounded read of the wiki checkout or a named in-tree
   source plus one comparison; skipping any ships a wiki that is missing, unsourced,
   stale, branched, unstructured, or whose evergreen duty is unencoded.
-- SC-7: acting is one `git diff`; skipping risks an unnoticed in-tree edit to the
-  source-of-truth docs while "only adding documentation."
+- SC-7: acting is one `git diff --name-only` enumeration, and where the pointer
+  capture is recorded one `git ls-remote --tags` verification; skipping risks an
+  unnoticed in-tree edit to the source-of-truth docs while "only adding
+  documentation," or an unaccounted submodule pointer at the PR boundary.
 - No numeric threshold is a pass condition.
 
 ## 9. Edge Cases

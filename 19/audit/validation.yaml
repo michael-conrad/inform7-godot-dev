@@ -17,3 +17,33 @@ plan:
       - "class 7 (untestable item): A2's RED described the workspace guarantee, not a failing assertion"
       - "class 12 (instrument-nature mismatch): A2's instrument asserted only doc-absence, never the exclusivity SC-7's criterion claims — extra committed paths would pass unnoticed"
     notes: "round-1 validation verdict. All five findings remediated in the revised plan in the same workflow: W2 bounded to sourced structure (values are W3's deliverable, making W3's RED genuinely failing); W2's sidebar-linking removed (W1 authors the full link set, W4 closes resolution over the completed set); W5/A2 REDs rewritten as concrete SC-state-absence assertions stating what fails; A2's instrument replaced with a full committed-set enumeration asserting exclusivity, with the dirty-pointer gate's gitlink capture bounded deterministically and tag-verified, plus the recorded reconciliation note for SC-7's prose vs the deck's pointer machinery. Re-validation round 2 dispatched."
+  - round: 2
+    date: 2026-12-31
+    artifact: ".issues/19/plan.md"
+    verdict: FAIL
+    findings:
+      - "class 7 (untestable item): W4's RED cited a pre-W2 state, not the item's actual start state — W1's full link set and W2's scheme-authored H1s pre-satisfied the assertion (class-5 facet: ordering vs item bodies disagree)"
+      - "class 7 (untestable item): W5's RED cited the pre-W1 state (no delivered checkout), false at W5's actual start"
+      - "class 7 (untestable item): A2's RED claimed the branch did not exist at the item's start, contradicting A1's GREEN (the branch and its committed set are A2's precondition)"
+      - "class 5 (internal inconsistency): W1's navigation set counted five pages (including _Sidebar) while W4's heading scheme enumerated four; _Sidebar's membership under the H1 scheme undecided"
+      - "class 4 (scope discipline violation): A2's GREEN/instrument admitted the submodule gitlink beyond AGENTS.md, relaxing SC-7's criterion letter — a spec-level matter, never a plan-side reconciliation note"
+      - "analysis family, current-state claims: W1's 'wiki is enabled but unpopulated' claim carried no recorded verification and no provision step if false"
+    notes: "round-2 validation verdict. Remediations routed at the owning levels: (a) the SC-7 conflict routed to the spec level under the spec card's revision discipline (agent-owned operative-truth amendment, scoping analysis recorded below; plan-side reconciliation note removed; the plan's A2 works against the amended criterion); (b) checkpoint items given genuine work at their chain position — sidebar authoring moved to W4 (W1's sidebar links Home only), heading-normalization verification moved to W4 (W2 no longer authors scheme-authored H1s), and the delivery push made W5's deliverable (W1–W4 commit locally; the wiki remote stays unpopulated until W5, making W5's RED genuinely failing); (c) page-set composition fixed (four content pages; _Sidebar is navigation, outside the H1 scheme); (d) current-state claims recorded with live verification dates (wiki enabled: verified 2026-12-31) and a determinate enabling route if the claim fails. Plan re-validation round 3 to follow the spec amendment's validation."
+spec-revision:
+  - round: 1
+    date: 2026-12-31
+    trigger: "plan-validation round 2, class 4: A2's pointer-capture reconciliation was a plan-side relaxation of SC-7's letter; the conflict belongs at spec level"
+    scoping_verdict: targeted-delta
+    consumer_set:
+      - "§4 SC-7 criterion row"
+      - "§6 R-7→SC-7 traceability row (unchanged: the amended SC still guards R-7)"
+      - "§8 SC-7 cost-frame line"
+      - "§1 preamble 'no in-tree source-of-truth file is modified' and §3 R-7 (stand unchanged — the pointer capture modifies no in-tree doc)"
+    grounds: "Agent-owned operative-truth amendment (spec rule 6, .opencode#2835) under rule 8's carries-through clause (.opencode#2912): SC-7's 'only AGENTS.md' letter was specified without accounting for the floor's settled parent-PR submodule machinery — the dirty-pointer disposition gate (include default; no exclude disposition; deferred drift lands in the next real parent change), the tag-pushed gate (2(d-2)), and pointer currency (2(g)). Known workspace state at amendment time (verified live 2026-12-31): recorded pointer 2993395 vs submodule checkout HEAD 8229f5b — the `+` row's lineage established (8229f5b is the merged inform7-godot PR #32, glulxe_gd#31's delivered wiki duty). The amendment aligns SC-7 with that operative truth and states the deliverable set determinately; the developer's `approved for pr` carries through the amended artifact."
+    validation:
+      - round: 2
+        date: 2026-12-31
+        artifact: ".issues/19/spec.md"
+        verdict: PASS
+        findings: []
+        notes: "zero findings. Full-artifact read per spec rule 7. Targeted-delta scoping verdict verified against the artifact's own content: consumer set complete (§6 row, §1/§3 provisions, §8 line), no stale superseded literal, standalone-true after amendment. SC-7's load-bearing citations verified against git-workflow-pr 2(d)/2(d-2)/2(g) — verbatim support. Defect classes 1–11 clean; amendment authority (rule 6 .opencode#2835, rule 8 .opencode#2912) correctly applied."
