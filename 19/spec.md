@@ -105,7 +105,7 @@ in-tree source-of-truth file is modified by this work.
 | `docs/godotengine-directory.md` | Engine-pin source for SC-2/SC-3 | satisfied |
 | `docs/repo-setup.md` | Setup-sequence source for SC-2/SC-3 | satisfied |
 | submodule `docs/roadmap/` | Milestone-status source for SC-2/SC-3 | satisfied |
-| `michael-conrad/inform7-godot#31` (sibling spec) | The submodule-repo wiki spec; named for the cross-repo evergreen-wiki initiative | filed (open) |
+| `michael-conrad/inform7-godot#31` (sibling spec) | The submodule-repo wiki spec; named for the cross-repo evergreen-wiki initiative | delivered (glulxe_gd#31 closed; submodule PR #32 state MERGED, merge commit `8229f5b`, 2026-12-31 — verified live) |
 
 ## 6. Traceability
 

@@ -28,6 +28,10 @@ set before the PR.
   - Parent recorded submodule pointer `2993395` vs submodule checkout HEAD `8229f5b`
     (`git submodule status` `+` row) — the workspace state SC-7's amended criterion
     and item A2 account for.
+  - `gh pr view 32 --repo michael-conrad/inform7-godot --json state,mergedAt,mergeCommit`
+    → `state: MERGED`, `mergedAt: 2026-12-31T22:02:30Z`, merge commit `8229f5b` —
+    the sibling wiki duty (glulxe_gd#31) is delivered, and the workspace checkout's
+    HEAD is its merge commit (the capture's lineage fact).
 - Source documents (read-only inputs): `docs/godotengine-directory.md`,
   `docs/repo-setup.md`, submodule `docs/roadmap/` (roadmap.yaml, README.md).
 - No build toolchain involvement: documentation deliverable; no tests authored.
@@ -36,7 +40,7 @@ set before the PR.
     authority; the wiki derives from them, it never rewrites them.
   - Submodule (`dev/addons/glulxe_gd`) content receives no edits — the submodule wiki
     is the sibling spec `glulxe_gd#31`'s scope, already delivered there (submodule
-    PR #32 merged).
+    PR #32 — state MERGED, verified in the §2 checks).
   - The submodule checkout is not moved or touched — no update, checkout, or content
     change from the parent side; the workspace's existing HEAD is only *recorded*,
     by A2's capture per the amended SC-7 (the deck's dirty-pointer disposition gate).
@@ -199,7 +203,8 @@ set before the PR.
 ## 5. Deferrals
 
 - Submodule wiki content and the submodule's own evergreen duty: owned by the sibling
-  spec `glulxe_gd#31` (delivered — submodule PR #32 merged); never this plan's surface.
+  spec `glulxe_gd#31` — delivered (submodule PR #32 state MERGED, verified live
+  2026-12-31 per §2); never this plan's surface.
 - Post-delivery wiki refresh cadence: owned by the AGENTS.md duty itself (spec R-6),
   not by an item.
 - Workspace drift after A2 (submodule checkout movement before PR creation): governed
