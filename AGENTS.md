@@ -73,4 +73,20 @@ scripts/run_tests.sh           # turn-diff harness entry — deliberate quit(2) 
 - `.opencode/` — governance-owned deck checkout: never commit, never hand-edit.
 - Never commit provisioned binaries, story build artifacts, or editor caches.
 
+## Consumer wiki (evergreen duty — inform7-godot-dev#19)
+
+The `inform7-godot-dev.wiki.git` project wiki is the consumer-facing, evergreen
+surface for this repo, checkout at the workspace's gitignored
+`.tools/wikis/inform7-godot-dev.wiki/` (a foreign clone, never a submodule). The
+agent owns its freshness; the developer flags adjustments when seen.
+
+Its content is a **derived view** of this repo's in-tree sources of truth
+(`docs/godotengine-directory.md`, `docs/repo-setup.md`, and the submodule's
+`docs/roadmap/`) plus agent-determined consumer-facing additions (each carrying a
+cited basis) — it is never a second, independently-edited source of truth. Whenever
+an in-tree source changes, the agent refreshes the derived wiki pages to match by
+direct commit to the wiki's single default branch (no feature branches, no PRs, no
+force-push; sync-before-edit, verify-before-push per the wiki-operations card) so the
+wiki stays truly current with the tree.
+
 🤖 Co-authored with AI: GLM-5.3-Flash (glm-5.3-flash)
