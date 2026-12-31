@@ -1,0 +1,7 @@
+spec:
+  - round: 1
+    date: 2026-12-31
+    artifact: ".issues/19/spec.md"
+    verdict: PASS
+    findings: []
+    notes: "zero findings. Layout conformance (ten sections in order, six-field preamble ordered, §4 table carries ID/Criterion/Class/Instrument, §6 no orphans). Traceability: every R traces to a quoted developer statement in the provenance anchor (R-1/R-2 ← statements 1/5; R-3 ← 1/8; R-4 ← 4/7; R-5 ← 3; R-6 ← 2/8; R-7 ← 5). Defect classes 1–11 clean; all 7 SCs correctly classified structural (documentation deliverable, no runtime behavior). Negative-space: negation (R-3/R-4/R-7 SHALL NOT / remain-unmodified with matching SC) and preservation (SC-7 guards the in-tree source-of-truth docs) both affirmative. Repo-boundary containment holds: scope (parent repo AGENTS.md edit + parent wiki) equals filing home (.issues/19 + remote #19); submodule wiki excluded as sibling michael-conrad/inform7-godot#31."
