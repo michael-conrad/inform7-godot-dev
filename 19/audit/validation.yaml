@@ -5,3 +5,15 @@ spec:
     verdict: PASS
     findings: []
     notes: "zero findings. Layout conformance (ten sections in order, six-field preamble ordered, §4 table carries ID/Criterion/Class/Instrument, §6 no orphans). Traceability: every R traces to a quoted developer statement in the provenance anchor (R-1/R-2 ← statements 1/5; R-3 ← 1/8; R-4 ← 4/7; R-5 ← 3; R-6 ← 2/8; R-7 ← 5). Defect classes 1–11 clean; all 7 SCs correctly classified structural (documentation deliverable, no runtime behavior). Negative-space: negation (R-3/R-4/R-7 SHALL NOT / remain-unmodified with matching SC) and preservation (SC-7 guards the in-tree source-of-truth docs) both affirmative. Repo-boundary containment holds: scope (parent repo AGENTS.md edit + parent wiki) equals filing home (.issues/19 + remote #19); submodule wiki excluded as sibling michael-conrad/inform7-godot#31."
+plan:
+  - round: 1
+    date: 2026-12-31
+    artifact: ".issues/19/plan.md"
+    verdict: FAIL
+    findings:
+      - "class 5 (internal inconsistency): W2's unbounded full-page authoring made W3's RED unsatisfiable — the comparison already passed at W3's position"
+      - "class 5 (internal inconsistency): W2's deliverable included '_Sidebar links all pages', pre-establishing W4's link-resolution RED"
+      - "class 7 (untestable item): W5's RED was hazard worded, not a failing assertion against current state"
+      - "class 7 (untestable item): A2's RED described the workspace guarantee, not a failing assertion"
+      - "class 12 (instrument-nature mismatch): A2's instrument asserted only doc-absence, never the exclusivity SC-7's criterion claims — extra committed paths would pass unnoticed"
+    notes: "round-1 validation verdict. All five findings remediated in the revised plan in the same workflow: W2 bounded to sourced structure (values are W3's deliverable, making W3's RED genuinely failing); W2's sidebar-linking removed (W1 authors the full link set, W4 closes resolution over the completed set); W5/A2 REDs rewritten as concrete SC-state-absence assertions stating what fails; A2's instrument replaced with a full committed-set enumeration asserting exclusivity, with the dirty-pointer gate's gitlink capture bounded deterministically and tag-verified, plus the recorded reconciliation note for SC-7's prose vs the deck's pointer machinery. Re-validation round 2 dispatched."
