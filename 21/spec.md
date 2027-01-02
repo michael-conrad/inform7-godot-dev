@@ -15,6 +15,8 @@
 **User Intent / Original Prompt** (verbatim developer statements, 2027-01-02, session record):
 - "the repo needs to be reviewed for older material that now needs to be revised or removed"
 - "follow the deck mandates" / "deck takes precedence"
+- "the submodule must *NOT* be kept in a state that breaks other consumers of the submodule"
+- "especially when the project is recloned elsewhere and the submodule is reimported"
 - "at no point should you link to the deck directly in any documentation - this adds a dependency on a non-tracked sub-repo"
 - "all other changes to the project must not inject false dependencies on the .opencode deck"
 - "the agent invariable munges .gd; .bdshader, and .cs texts as they aren't properly checked via the agent after authoring, the editor also starts prompting about needing to reload files in its buffers and starts operating with stale state, but the gdmcp tooling provides immediate compile feedback"
@@ -36,8 +38,8 @@
 - **R-2** `AGENTS.md` SHALL NOT narrow the gdmcp rule to permit script hand-edits, and SHALL NOT add any deck link or deck path citation while recording the ground.
 - **R-3** `AGENTS.md` SHALL name the godot-specialist agent as the dispatcher for Godot work, without restating deck doctrine.
 - **R-4** The superseded local-path submodule passage SHALL be removed from `AGENTS.md`; the recorded submodule URL is the hosted one, and the "repoint once" instruction is obsolete.
-- **R-5** The deck checkout path citation in `AGENTS.md` (the instruction-floor sentence) SHALL be replaced by a name-based reference carrying no path.
-- **R-6** The root `.gitignore` SHALL NOT contain a `*.import` entry; the engine-generated sidecar `dev/test/games/disenchantment-bay/Cover.png.import` SHALL be committed alongside its source `Cover.png` in the same commit. The official-list entries `.godot/` and `*.translation` SHALL remain untouched.
+- **R-5** Every deck checkout path citation in `AGENTS.md` SHALL be replaced by a name-based reference: the deck-passage sentences (its non-tracked, read-only, pull-updated nature), the instruction-floor sentence, the OpenCode-config sentence, and the boundaries line. The operational deck-update mechanics SHALL live only in the setup runbook (sibling spec `inform7-godot-dev#22`); no deck checkout path SHALL remain in `AGENTS.md`.
+- **R-6** The root `.gitignore` SHALL NOT contain a `*.import` entry; the engine-generated sidecar `dev/test/games/disenchantment-bay/Cover.png.import` SHALL be committed alongside its source `Cover.png` in the same commit. Every other `.gitignore` entry SHALL remain unchanged, and the `.import` sidecars inside the already-gitignored `dev/addons/godot_mcp/` tree SHALL remain ignored via that directory's own entry, not via the removed line.
 - **R-7** `docs/godotengine-directory.md` SHALL state the same bootstrap-exception set `AGENTS.md` states (the hand-authored bootstrap files), and SHALL keep the blanket gdmcp rule with the operational ground recorded.
 - **R-8** `docs/repo-setup.md` SHALL drop the first-time-add local-path note as superseded, and SHALL restate the plugin-side boundary in consumer-safety terms: the submodule's tree must remain in a state that never breaks its other consumers when the parent project is re-cloned and the submodule re-imported. It SHALL NOT carry the injected "no project files by design" rationale or any file-appearance claim.
 - **R-9** `docs/engine-reference/VERSION.md` SHALL reframe the agent re-verification threshold to the 4.8-stable pin — re-verify when engine evidence names a version newer than 4.8 — and SHALL NOT carry the "4.5+" marker.
@@ -51,14 +53,15 @@
 | SC-2 | `AGENTS.md` names godot-specialist as the Godot-work dispatcher | structural | `grep` finds a godot-specialist routing line in `AGENTS.md` |
 | SC-3 | No script-carve-out wording appears in `AGENTS.md` | structural | `grep` finds no "agent-editable" / carve-out phrasing in `AGENTS.md` |
 | SC-4 | The local-path passage is absent from `AGENTS.md` and `docs/repo-setup.md` | structural | `grep '/home/muksihs/git/inform7-godot'` returns zero matches in both files |
-| SC-5 | No deck checkout path citation remains in `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/engine-reference/VERSION.md` | structural | `grep '\.opencode/'` returns zero matches across those three files; `docs/repo-setup.md`'s step 2b is owned by the runbook spec's pointer collapse, and the root `.gitignore`'s `/.opencode/` line is the sanctioned ignore entry, not a citation — neither is in this instrument's scope |
-| SC-6 | The `.gitignore` carries no `*.import` entry; the official entries remain | structural | `grep -n 'import\|translation\|\.godot'` shows no `*.import` line and shows `*.translation` and the `.godot` entries intact |
-| SC-7 | `Cover.png.import` is tracked with its source | structural | `git ls-files dev/test/games/disenchantment-bay/` lists both `Cover.png` and `Cover.png.import` |
+| SC-5 | No deck checkout path citation or deck link remains in `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/engine-reference/VERSION.md` | structural | `grep '\.opencode/'` and `grep '\.opencode\.git\|github\.com/michael-conrad/\.opencode'` each return zero matches across those three files; `docs/repo-setup.md`'s step 2b is owned by the runbook spec's pointer collapse, and the root `.gitignore`'s `/.opencode/` line is the sanctioned ignore entry, not a citation — neither is in this instrument's scope |
+| SC-6 | The `.gitignore` carries no `*.import` entry and no other entry changed | structural | `grep -n '\.import'` returns zero matches in `.gitignore`; `git diff` over `.gitignore` shows only the `*.import` line removed |
+| SC-7 | `Cover.png.import` is tracked with its source; the godot_mcp sidecars stay ignored by the plugin-directory rule | structural | `git ls-files dev/test/games/disenchantment-bay/` lists both `Cover.png` and `Cover.png.import`; `git check-ignore -v dev/addons/godot_mcp/icon.svg.import` names the `dev/addons/godot_mcp/` entry, not the removed line |
 | SC-8 | Both docs state the same bootstrap-exception set | structural | `grep` over `AGENTS.md` and `docs/godotengine-directory.md` shows the same file names in both exception statements |
 | SC-9 | `docs/repo-setup.md`'s boundaries section states consumer-safety, not the injected rationale | structural | `grep 'No Godot project files'` returns zero matches in `docs/repo-setup.md`; `grep` finds the consumer-safety phrasing (re-clone / re-import / consumers) in the boundaries section |
 | SC-10 | `VERSION.md` carries the 4.8-keyed re-verification wording and no "4.5+" marker | structural | `grep` finds the 4.8-keyed wording; `grep '4\.5'` returns zero matches |
 | SC-11 | The tri-point pin values are unchanged (4.8-stable everywhere) | structural | `grep '4\.8'` across the binary-name doc, `dev/project.godot` `config/features`, and `docs/godotengine-directory.md` shows 4.8 consistent |
-| SC-12 | The named-passage edits leave the rest of `docs/repo-setup.md` unchanged | structural | `git diff` over `docs/repo-setup.md` shows hunks only in the first-time-add note and the boundaries line |
+| SC-12 | No file-appearance claim appears in the remediated docs | structural | `grep -i 'generat.*project\|writes.*project\|appear'` returns zero matches across `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/repo-setup.md` |
+| SC-13 | The five files' diffs are limited to the named passages | structural | `git diff` across `AGENTS.md` (gdmcp-rule passage, routing line, the three deck-citation passages, the local-path passage), `.gitignore` (the `*.import` line only), `docs/godotengine-directory.md` (gdmcp-rule and bootstrap passages), `docs/repo-setup.md` (first-time-add note, boundaries line), `VERSION.md` (the threshold sentence) shows hunks only inside those passages |
 
 ## 5. Dependencies
 
@@ -79,9 +82,9 @@
 | R-5 | SC-5 |
 | R-6 | SC-6, SC-7 |
 | R-7 | SC-1, SC-8 |
-| R-8 | SC-4, SC-9, SC-12 |
+| R-8 | SC-4, SC-9, SC-12, SC-13 |
 | R-9 | SC-10 |
-| R-10 | SC-6 (official entries), SC-11, SC-12 |
+| R-10 | SC-6, SC-11, SC-13 |
 
 ## 7. Documentation Sources
 
@@ -89,6 +92,8 @@
 |---|---|---|---|
 | `AGENTS.md` (root) | repo file | root | bounded read 2027-01-02 |
 | `.gitignore` (root) | repo file | root | bounded read 2027-01-02 |
+| `.gitmodules` | repo file | root | bounded read 2027-01-02 — records `url = git@github.com:michael-conrad/inform7-godot.git`, the hosted URL that supersedes the local-path passages |
+| Game-directory and sidecar ignore state | repo state | root | bounded checks 2027-01-02 — `ls dev/test/games/disenchantment-bay/`, `git ls-files` (Cover.png tracked, Cover.png.import not), `git check-ignore -v` (Cover.png.import matched by line 8 `*.import`; the four `dev/addons/godot_mcp/` `.import` sidecars matched by the plugin-directory entry, not by line 8) |
 | `docs/godotengine-directory.md` | repo file | root | bounded read 2027-01-02 |
 | `docs/repo-setup.md` | repo file | root | bounded read 2027-01-02 |
 | `docs/engine-reference/VERSION.md` | repo file | root | bounded read 2027-01-02 |
@@ -104,7 +109,7 @@
 ## 9. Edge Cases
 
 - Condition: staging the `.import` commit — Expected: only `Cover.png.import` (plus the `.gitignore` hunk) rides the commit; no other currently-ignored file is swept in. Resolution: stage named files only.
-- Condition: `.gitignore` edit — Expected: `.godot/`, `*.translation`, and all never-commit artifact entries remain intact. Resolution: edit only the `*.import` line.
+- Condition: the `.gitignore` edit — Expected: every other entry remains intact, and the four `.import` sidecars under the already-ignored `dev/addons/godot_mcp/` tree stay ignored by that directory's entry. Resolution: `git check-ignore -v` on both sidecar locations before the commit; edit only the `*.import` line.
 - Condition: the operational-ground sentence — Expected: it names the observed behavior (compile feedback, stale buffers) without linking or path-citing the deck. Resolution: wording review against SC-5.
 - Condition: bootstrap-exception consistency — Expected: both docs name the identical set after the edit; a mismatch in either direction fails SC-8.
 
