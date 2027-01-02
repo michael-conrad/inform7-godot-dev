@@ -30,3 +30,43 @@ spec:
         classification: "finding"
         detail: "F6 — R-10's preserved items carried no observing instrument"
         remediation: "SC-13 diff-scope instrument added, covering all five files' named passages"
+  - cycle: 2
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 2)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings:
+      - class: "Cross-reference sufficiency / Internal contradiction (analysis families)"
+        classification: "finding"
+        detail: "Not Included section carried literal #N sibling placeholders while Dependencies named the same records by qualified reference"
+        remediation: "placeholders replaced with the qualified references: michael-conrad/inform7-godot#44 and inform7-godot-dev#22"
+      - class: "Incapable instrument (defect class 5)"
+        classification: "finding"
+        detail: "SC-5 instrument could not observe bare .opencode citation forms (no trailing slash)"
+        remediation: "instrument rewritten to the bare-token grep matching the .opencode token, which matches every citation form"
+      - class: "Layout non-conformance (defect class 9)"
+        classification: "finding"
+        detail: "Cost Frame range named SC-1..SC-12 while the table enumerates SC-1..SC-13"
+        remediation: "range corrected to SC-1..SC-13"
+  - cycle: 3
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 3)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings:
+      - class: "Internal contradiction / Factual error (general class)"
+        classification: "finding"
+        detail: "SC-13 enumerated three deck-citation passages while R-5 mandates four; a correct implementation's boundaries-line hunk falls outside SC-13's named set"
+        remediation: "SC-13 enumeration corrected to the four deck-citation passages, named"
+  - cycle: 4
+    date: "2027-01-02"
+    verdict: "PASS"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 4)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings: []
+
+
+

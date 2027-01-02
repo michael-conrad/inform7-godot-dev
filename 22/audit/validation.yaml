@@ -1,0 +1,84 @@
+spec:
+  - cycle: 1
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 1)"
+    negation_check: "no"
+    preservation_check: "no"
+    findings:
+      - class: "Gap analysis (analysis family) — preservation question / traceability"
+        classification: "finding"
+        detail: "R-8 carried no criterion observing the unchanged repo-setup.md steps and AGENTS.md sections"
+        remediation: "SC-7 added: diff-scoped preservation instrument over the two files' named passages; traceability row R-8 updated to SC-5, SC-7"
+      - class: "Incapable instrument (defect class 5)"
+        classification: "finding"
+        detail: "SC-6's sweep omitted NOTICE.md, so the instrument could not observe a violating citation there"
+        remediation: "SC-6's sweep extended to AGENTS.md, README.md, NOTICE.md, and the docs/ tree, with the bare-token grep"
+      - class: "Traceability (analysis family) — orphan requirement content"
+        classification: "finding"
+        detail: "R-3's never-commit / never-hand-edit clause carried no criterion"
+        remediation: "SC-1's criterion text and instrument extended to observe the never-commit / never-hand-edit statement"
+  - cycle: 2
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 2)"
+    negation_check: "no"
+    preservation_check: "yes"
+    findings:
+      - class: "Traceability (analysis family)"
+        classification: "finding"
+        detail: "R-4's ignore-entry coverage clause carried no success criterion"
+        remediation: "SC-1's criterion text and instrument extended to observe the coverage statement; traceability row R-4 updated to SC-1, SC-3"
+      - class: "Incapable instrument (defect class 5)"
+        classification: "finding"
+        detail: "SC-1's instrument could not detect that the clone/pull steps cover the submodule as well as the root"
+        remediation: "instrument now greps for a submodule-scoped step statement"
+      - class: "Incapable instrument (defect class 5)"
+        classification: "finding"
+        detail: "R-2's positional mandate (the fence opens the document) carried a presence-only instrument"
+        remediation: "SC-1's instrument now checks the file's opening lines show the fence before any provisioning step text"
+      - class: "Incapable instrument (defect class 5) — absence-criterion instance"
+        classification: "finding"
+        detail: "SC-3's instrument found the boundary's name but could not observe the absence of restated doctrine text"
+        remediation: "instrument rewritten to named doctrine-phrase patterns (zero matches) plus the name-only reference check"
+      - class: "Layout non-conformance (defect class 9)"
+        classification: "finding"
+        detail: "Cost Frame covered SC-1..SC-6, omitting SC-7"
+        remediation: "range corrected to SC-1..SC-7"
+  - cycle: 3
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 3)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings:
+      - class: "Internal contradiction / Ambiguous criterion (defect class 4)"
+        classification: "finding"
+        detail: "R-3 mandates the never-commit / never-hand-edit sentence while R-4 forbids restating the read-only rule that sentence embodies; the spec resolved neither"
+        remediation: "R-4 and KDD 3 gained the explicit delimiter: the prohibition covers the boundary's normative text; the R-3-mandated operational instruction is a provisioning step, not a restatement; SC-3's criterion text re-scoped to the delimiter"
+    structural_reevaluation:
+      trigger: "count trigger — cycle 4 dispatch due"
+      outcome: "Sound"
+      grounds: "single-deliverable doc spec with bounded scope; findings converging (5 -> 1, all instrument/delimiter class); repo boundaries, concern separation, work-unit decomposition, fatness, and intent reachability examined — no structural defect found"
+  - cycle: 4
+    date: "2027-01-02"
+    verdict: "FAIL"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 4)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings:
+      - class: "Incapable instrument (defect class 5) — absence-criterion instance, reshuffle of the cycle-2 class"
+        classification: "finding"
+        detail: "SC-3's absence patterns were drawn from the Godot edit doctrine's vocabulary (godot-tooling guideline), not the deck-consumption boundary's own normative text in the deck floor; the instrument could not observe restatements of the boundary's actual doctrine"
+        remediation: "SC-3's instrument rewritten to the boundary's own normative wording patterns; Documentation Sources row updated to name the boundary's text location as the patterns' source"
+  - cycle: 5
+    date: "2027-01-02"
+    verdict: "PASS"
+    reviewer: "fresh-context validation dispatch (general subagent, cycle 5)"
+    negation_check: "yes"
+    preservation_check: "yes"
+    findings: []
+
+
+
+

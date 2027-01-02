@@ -25,8 +25,8 @@
 
 ## 2. Not Included
 
-- Plugin-repo files (`dev/addons/glulxe_gd/**`) — separate spec `michael-conrad/inform7-godot#N` (sibling).
-- The setup runbook and its AGENTS.md pointer — separate spec `inform7-godot-dev#N` (sibling).
+- Plugin-repo files (`dev/addons/glulxe_gd/**`) — separate spec `michael-conrad/inform7-godot#44` (sibling).
+- The setup runbook and its AGENTS.md pointer — separate spec `inform7-godot-dev#22` (sibling).
 - Deck revisions themselves — filed upstream as follow-up specs `michael-conrad/.opencode#2940` and `michael-conrad/.opencode#2941`.
 - The uncommitted `dev/project.godot` working-tree rewrite — pre-existing state, surfaced to the developer only, not remediated here.
 - Provisioning scripts and provisioned artifacts — untouched.
@@ -53,7 +53,7 @@
 | SC-2 | `AGENTS.md` names godot-specialist as the Godot-work dispatcher | structural | `grep` finds a godot-specialist routing line in `AGENTS.md` |
 | SC-3 | No script-carve-out wording appears in `AGENTS.md` | structural | `grep` finds no "agent-editable" / carve-out phrasing in `AGENTS.md` |
 | SC-4 | The local-path passage is absent from `AGENTS.md` and `docs/repo-setup.md` | structural | `grep '/home/muksihs/git/inform7-godot'` returns zero matches in both files |
-| SC-5 | No deck checkout path citation or deck link remains in `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/engine-reference/VERSION.md` | structural | `grep '\.opencode/'` and `grep '\.opencode\.git\|github\.com/michael-conrad/\.opencode'` each return zero matches across those three files; `docs/repo-setup.md`'s step 2b is owned by the runbook spec's pointer collapse, and the root `.gitignore`'s `/.opencode/` line is the sanctioned ignore entry, not a citation — neither is in this instrument's scope |
+| SC-5 | No deck checkout path citation or deck link remains in `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/engine-reference/VERSION.md` | structural | `grep '\.opencode'` (the bare token — it matches every citation form: the checkout path, the pull-command form, the config path, and the hosted URL) returns zero matches across those three files; `docs/repo-setup.md`'s step 2b is owned by the runbook spec's pointer collapse, and the root `.gitignore`'s `/.opencode/` line is the sanctioned ignore entry, not a citation — neither is in this instrument's scope |
 | SC-6 | The `.gitignore` carries no `*.import` entry and no other entry changed | structural | `grep -n '\.import'` returns zero matches in `.gitignore`; `git diff` over `.gitignore` shows only the `*.import` line removed |
 | SC-7 | `Cover.png.import` is tracked with its source; the godot_mcp sidecars stay ignored by the plugin-directory rule | structural | `git ls-files dev/test/games/disenchantment-bay/` lists both `Cover.png` and `Cover.png.import`; `git check-ignore -v dev/addons/godot_mcp/icon.svg.import` names the `dev/addons/godot_mcp/` entry, not the removed line |
 | SC-8 | Both docs state the same bootstrap-exception set | structural | `grep` over `AGENTS.md` and `docs/godotengine-directory.md` shows the same file names in both exception statements |
@@ -61,7 +61,7 @@
 | SC-10 | `VERSION.md` carries the 4.8-keyed re-verification wording and no "4.5+" marker | structural | `grep` finds the 4.8-keyed wording; `grep '4\.5'` returns zero matches |
 | SC-11 | The tri-point pin values are unchanged (4.8-stable everywhere) | structural | `grep '4\.8'` across the binary-name doc, `dev/project.godot` `config/features`, and `docs/godotengine-directory.md` shows 4.8 consistent |
 | SC-12 | No file-appearance claim appears in the remediated docs | structural | `grep -i 'generat.*project\|writes.*project\|appear'` returns zero matches across `AGENTS.md`, `docs/godotengine-directory.md`, and `docs/repo-setup.md` |
-| SC-13 | The five files' diffs are limited to the named passages | structural | `git diff` across `AGENTS.md` (gdmcp-rule passage, routing line, the three deck-citation passages, the local-path passage), `.gitignore` (the `*.import` line only), `docs/godotengine-directory.md` (gdmcp-rule and bootstrap passages), `docs/repo-setup.md` (first-time-add note, boundaries line), `VERSION.md` (the threshold sentence) shows hunks only inside those passages |
+| SC-13 | The five files' diffs are limited to the named passages | structural | `git diff` across `AGENTS.md` (gdmcp-rule passage, routing line, the four deck-citation passages — deck passage, instruction-floor sentence, OpenCode-config sentence, boundaries line — and the local-path passage), `.gitignore` (the `*.import` line only), `docs/godotengine-directory.md` (gdmcp-rule and bootstrap passages), `docs/repo-setup.md` (first-time-add note, boundaries line), `VERSION.md` (the threshold sentence) shows hunks only inside those passages |
 
 ## 5. Dependencies
 
@@ -104,7 +104,7 @@
 
 ## 8. Cost Frame
 
-- Acting on SC-1..SC-12: seconds of grep/diff/git-state checks per criterion; skipping any of them leaves drift or a mixed VCS state unnoticed — the failure mode this spec exists to end.
+- Acting on SC-1..SC-13: seconds of grep/diff/git-state checks per criterion; skipping any of them leaves drift or a mixed VCS state unnoticed — the failure mode this spec exists to end.
 
 ## 9. Edge Cases
 
